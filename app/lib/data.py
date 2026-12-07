@@ -105,8 +105,11 @@ def predict_point(x, y, attrs, extras=None):
     from src.features.featlib import compute_features
     F = compute_features(np.array([[x, y]]), pd.DataFrame([attrs]), extras)
     lp = float(b["model"].predict(F[b["features"]["all"]])[0]); c = b["metrics"]["conformal"]
-    return {"pred": float(np.exp(lp)), "lo80": float(np.exp(lp - c["q80"])), "hi80": float(np.exp(lp + c["q80"])),
-            "lo90": float(np.exp(lp - c["q90"])), "hi90": float(np.exp(lp + c["q90"])), "demo": False, "features": F}
+    smear = float(b["metrics"].get("smear_factor", 1.0))
+    return {"pred": float(np.exp(lp) * smear),
+            "lo80": float(np.exp(lp - c["q80"]) * smear), "hi80": float(np.exp(lp + c["q80"]) * smear),
+            "lo90": float(np.exp(lp - c["q90"]) * smear), "hi90": float(np.exp(lp + c["q90"]) * smear),
+            "demo": False, "features": F}
 
 
 def label(ratio, tol=0.15):

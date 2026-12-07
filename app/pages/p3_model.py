@@ -15,7 +15,19 @@ c[2].metric("RMSE (TL/m²)", f"{bc['rmse_tl']:,.0f}"); c[3].metric("n", m["n_tra
 st.markdown("#### Model karşılaştırması (mekânsal CV)")
 cmp_ = pd.DataFrame(m["comparison"])[["model", "r2_tl", "rmse_tl", "mae_tl", "r2_log", "fold_r2_mean", "fold_r2_std"]]
 st.dataframe(cmp_.round(3), use_container_width=True, hide_index=True)
-st.caption(f"Güven aralığı: split-conformal (ln ölçeği) q80={m['conformal']['q80']:.3f}, q90={m['conformal']['q90']:.3f}")
+smear_txt = f" · Duan smearing katsayısı={m['smear_factor']:.3f}" if "smear_factor" in m else ""
+st.caption(f"Güven aralığı: split-conformal (ln ölçeği) q80={m['conformal']['q80']:.3f}, q90={m['conformal']['q90']:.3f}{smear_txt}")
+if (d / "by_imar_cv.csv").exists():
+    st.markdown("#### İmar durumuna göre performans kırılımı")
+    st.dataframe(
+        pd.read_csv(d / "by_imar_cv.csv").rename(columns={
+            "imar_durumu": "İmar Durumu", "medyan_tl_m2": "Medyan TL/m²",
+            "r2_tl": "R² (TL/m²)", "rmse_tl": "RMSE (TL/m²)",
+            "mae_tl": "MAE (TL/m²)", "r2_log": "R² (log)",
+        }),
+        use_container_width=True,
+        hide_index=True,
+    )
 if m.get("previous"):
     p = m["previous"]; st.markdown(f"#### Önceki sürüm ({p['version']}, {p['created'][:10]}) ile karşılaştırma")
     st.dataframe(pd.DataFrame({"": ["R² (TL/m²)", "RMSE (TL/m²)", "n"], "Önceki": [round(p["best_cv"]["r2_tl"], 3), round(p["best_cv"]["rmse_tl"]), p["n_train"]],
@@ -27,4 +39,5 @@ if (d / "shap_bar.png").exists(): c2.image(str(d / "shap_bar.png"), caption="Ort
 if (d / "oof_predictions.csv").exists():
     o = pd.read_csv(d / "oof_predictions.csv"); st.markdown("#### Gerçek – tahmin (mekânsal CV dışı tahminler)")
     st.scatter_chart(o, x="unit_tl_m2", y="pred_tl_m2", height=380)
+
 st.download_button("Karşılaştırma tablosunu indir (CSV)", cmp_.to_csv(index=False).encode("utf-8-sig"), "model_karsilastirma.csv", "text/csv")

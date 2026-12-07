@@ -32,10 +32,12 @@ def run(cell_m=None, imar=None):
     attrs = pd.DataFrame({k: [v] * n for k, v in scen.items()})
     print(f"{n} hücre ({cell:.0f} m) hesaplanıyor... senaryo: {scen}")
     F = compute_features(np.c_[gx, gy], attrs)
-    lp = b["model"].predict(F[b["features"]["all"]]); c = b["metrics"]["conformal"]; pred = np.exp(lp)
+    lp = b["model"].predict(F[b["features"]["all"]]); c = b["metrics"]["conformal"]
+    smear = float(b["metrics"].get("smear_factor", 1.0))
+    pred = np.exp(lp) * smear
     cells = gpd.GeoDataFrame({"cell_id": np.arange(n), "x": gx, "y": gy, "pred_tl_m2": pred,
-                              "lo80": np.exp(lp - c["q80"]), "hi80": np.exp(lp + c["q80"]),
-                              "lo90": np.exp(lp - c["q90"]), "hi90": np.exp(lp + c["q90"]),
+                              "lo80": np.exp(lp - c["q80"]) * smear, "hi80": np.exp(lp + c["q80"]) * smear,
+                              "lo90": np.exp(lp - c["q90"]) * smear, "hi90": np.exp(lp + c["q90"]) * smear,
                               "price_index": 100 * pred / np.median(pred), "mahalle": mahalle_of(np.c_[gx, gy])},
                              geometry=shapely.box(gx - cell / 2, gy - cell / 2, gx + cell / 2, gy + cell / 2), crs=crs)
     med = float(np.median(pred))
@@ -48,8 +50,9 @@ def run(cell_m=None, imar=None):
     cells.to_file(out, layer="grid", driver="GPKG")
     if isinstance(mg, gpd.GeoDataFrame) and "geometry" in mg: mg.to_file(out, layer="mahalle_index", driver="GPKG")
     path("grid_meta").write_text(json.dumps({"model_version": b["metrics"]["version"], "created": dt.datetime.now().isoformat(timespec="seconds"),
-                                             "cell_m": cell, "n_cells": n, "median_tl_m2": med, "scenario": scen,
-                                             "dummy_inputs": b["metrics"].get("dummy_inputs")}, indent=2, ensure_ascii=False), encoding="utf-8")
+                                             "cell_m": cell, "n_cells": n, "median_tl_m2": med, "smear_factor": smear,
+                                             "scenario": scen, "dummy_inputs": b["metrics"].get("dummy_inputs")},
+                                            indent=2, ensure_ascii=False), encoding="utf-8")
     print("TAMAM ->", out)
 
 

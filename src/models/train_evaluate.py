@@ -1,5 +1,5 @@
-"""Üye B | Nested mekânsal-blok CV (mahalle blokları) + hiperparametre ayarı + SHAP + Conformal (%80/%90).
-Çıktı: models/vNNN/{model.joblib, feature_list.json, metrics.json, comparison.csv, oof_predictions.csv, shap_*} ve models/current.json"""
+"""Üye B | Nested mekânsal-blok CV (mahalle blokları) + hiperparametre ayarı + Duan smearing + SHAP + Conformal (%80/%90).
+Çıktı: models/vNNN/{model.joblib, feature_list.json, metrics.json, comparison.csv, by_imar_cv.csv, oof_predictions.csv, shap_*} ve models/current.json"""
 import argparse, datetime as dt, json, sys, warnings
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -70,11 +70,27 @@ def tune(est, grid, scale, num, cat, X, y, g, n_iter, seed):
     return rs.fit(X, y, groups=g)
 
 
-def score(yl, pl):
-    y, p = np.exp(yl), np.exp(pl)
-    return {"r2_tl": float(r2_score(y, p)), "rmse_tl": float(np.sqrt(mean_squared_error(y, p))),
-            "mae_tl": float(mean_absolute_error(y, p)), "r2_log": float(r2_score(yl, pl)),
+def score_tl(y_tl, p_tl, yl, pl):
+    return {"r2_tl": float(r2_score(y_tl, p_tl)), "rmse_tl": float(np.sqrt(mean_squared_error(y_tl, p_tl))),
+            "mae_tl": float(mean_absolute_error(y_tl, p_tl)), "r2_log": float(r2_score(yl, pl)),
             "rmse_log": float(np.sqrt(mean_squared_error(yl, pl)))}
+
+
+def imar_breakdown(oof_df):
+    rows = []
+    for k, g in oof_df.groupby("imar_durumu"):
+        if len(g) < 3:
+            continue
+        rows.append({
+            "imar_durumu": k,
+            "n": int(len(g)),
+            "medyan_tl_m2": round(float(g["unit_tl_m2"].median()), 1),
+            "r2_tl": round(float(r2_score(g["unit_tl_m2"], g["pred_tl_m2"])), 3),
+            "rmse_tl": round(float(np.sqrt(mean_squared_error(g["unit_tl_m2"], g["pred_tl_m2"]))), 1),
+            "mae_tl": round(float(mean_absolute_error(g["unit_tl_m2"], g["pred_tl_m2"])), 1),
+            "r2_log": round(float(r2_score(np.log(g["unit_tl_m2"]), np.log(g["pred_tl_m2"]))), 3),
+        })
+    return pd.DataFrame(rows).sort_values("n", ascending=False).reset_index(drop=True)
 
 
 def conformal_q(res, alpha):
@@ -106,32 +122,55 @@ def shap_report(model, X, outdir):
 def run(tbl, cols, n_iter=15, n_folds=5, n_blocks=12, seed=42, note=""):
     num, cat = cols["numeric"], cols["categorical"]
     tbl = tbl.reset_index(drop=True); X, y = tbl[num + cat], np.log(tbl["unit_tl_m2"].values)
+    y_tl = np.exp(y)
     g = make_groups(tbl, n_blocks, seed); n_folds = min(n_folds, len(np.unique(g)))
     mdir = path("models_dir"); mdir.mkdir(parents=True, exist_ok=True)
     cur = mdir / "current.json"; prev = json.loads(cur.read_text(encoding="utf-8")) if cur.exists() else None
-    cands, outer, rows, oof = candidates(seed), GroupKFold(n_splits=n_folds), [], {}
+    cands, outer, rows, oof_log, oof_tl = candidates(seed), GroupKFold(n_splits=n_folds), [], {}, {}
     for name, (est, grid, scale) in cands.items():
-        p = np.full(len(y), np.nan); fr2 = []
+        pl = np.full(len(y), np.nan)
+        ptl = np.full(len(y), np.nan)
+        fr2, smears = [], []
         for tr, te in outer.split(X, y, g):
             rs = tune(est, grid, scale, num, cat, X.iloc[tr], y[tr], g[tr], n_iter, seed)
-            p[te] = rs.predict(X.iloc[te]); fr2.append(r2_score(np.exp(y[te]), np.exp(p[te])))
-        m = score(y, p); m.update(model=name, fold_r2_mean=float(np.mean(fr2)), fold_r2_std=float(np.std(fr2)))
-        rows.append(m); oof[name] = p
-        print(f"{name:20s} R2={m['r2_tl']:.3f} RMSE={m['rmse_tl']:.0f} TL/m2 (log-R2={m['r2_log']:.3f})")
+            smear_fold = float(np.mean(np.exp(y[tr] - rs.predict(X.iloc[tr]))))
+            smears.append(smear_fold)
+            pl[te] = rs.predict(X.iloc[te])
+            ptl[te] = np.exp(pl[te]) * smear_fold
+            fr2.append(r2_score(y_tl[te], ptl[te]))
+        m = score_tl(y_tl, ptl, y, pl)
+        m.update(model=name, smear_cv_mean=round(float(np.mean(smears)), 4),
+                 fold_r2_mean=float(np.mean(fr2)), fold_r2_std=float(np.std(fr2)))
+        rows.append(m); oof_log[name] = pl; oof_tl[name] = ptl
+        print(f"{name:20s} R2={m['r2_tl']:.3f} RMSE={m['rmse_tl']:.0f} TL/m2 (log-R2={m['r2_log']:.3f}, smear={m['smear_cv_mean']:.3f})")
     comp = pd.DataFrame(rows).sort_values("rmse_tl").reset_index(drop=True)
     best = comp.loc[0, "model"]; est, grid, scale = cands[best]
     rs = tune(est, grid, scale, num, cat, X, y, g, n_iter, seed); model = rs.best_estimator_
-    q80, q90 = conformal_q(y - oof[best], 0.2), conformal_q(y - oof[best], 0.1)
+    smear_final = float(np.mean(np.exp(y - model.predict(X))))
+    q80, q90 = conformal_q(y - oof_log[best], 0.2), conformal_q(y - oof_log[best], 0.1)
     nums = [int(p.name[1:]) for p in mdir.glob("v[0-9][0-9][0-9]")]; ver = f"v{(max(nums) if nums else 0) + 1:03d}"
     vdir = mdir / ver; vdir.mkdir()
     prev_info = None
     if prev:
         pm = json.loads((mdir / prev["version"] / "metrics.json").read_text(encoding="utf-8"))
         prev_info = {"version": pm["version"], "created": pm["created"], "model": pm["model"], "best_cv": pm["best_cv"], "n_train": pm["n_train"]}
+    oof_df = pd.DataFrame({
+        "point_id": tbl["point_id"],
+        "mahalle": tbl["mahalle"],
+        "imar_durumu": tbl["imar_durumu"],
+        "unit_tl_m2": y_tl,
+        "pred_tl_m2": oof_tl[best],
+    })
+    by_imar = imar_breakdown(oof_df)
+    print("\n--- İmar Durumuna Göre CV Performansı ---")
+    print(by_imar.to_string(index=False))
+
     metrics = {"version": ver, "created": dt.datetime.now().isoformat(timespec="seconds"), "model": best, "n_train": int(len(y)),
+               "smear_factor": smear_final,
                "cv": {"type": "nested, mekânsal blok GroupKFold (mahalle blokları)", "outer_folds": n_folds, "blocks": n_blocks,
-                      "inner_folds": 3, "n_iter": n_iter, "target": "ln(unit_tl_m2)"},
-               "best_cv": comp.iloc[0].to_dict(), "comparison": comp.to_dict("records"), "best_params": rs.best_params_,
+                      "inner_folds": 3, "n_iter": n_iter, "target": "ln(unit_tl_m2)", "backtransform": "Duan smearing"},
+               "best_cv": comp.iloc[0].to_dict(), "comparison": comp.to_dict("records"),
+               "by_imar": by_imar.to_dict("records"), "best_params": rs.best_params_,
                "conformal": {"q80": q80, "q90": q90, "method": "split-conformal; artıklar dış-kat (mekânsal CV) tahminlerinden, ln ölçeği"},
                "previous": prev_info, "dummy_inputs": rasters_are_dummy(), "note": note,
                "libs": {"sklearn": sklearn.__version__, "pandas": pd.__version__}}
@@ -139,11 +178,11 @@ def run(tbl, cols, n_iter=15, n_folds=5, n_blocks=12, seed=42, note=""):
     (vdir / "feature_list.json").write_text(json.dumps({"numeric": num, "categorical": cat, "all": num + cat}, indent=2, ensure_ascii=False), encoding="utf-8")
     (vdir / "metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     comp.to_csv(vdir / "comparison.csv", index=False)
-    pd.DataFrame({"point_id": tbl["point_id"], "mahalle": tbl["mahalle"], "unit_tl_m2": np.exp(y),
-                  "pred_tl_m2": np.exp(oof[best])}).to_csv(vdir / "oof_predictions.csv", index=False)
+    by_imar.to_csv(vdir / "by_imar_cv.csv", index=False, encoding="utf-8-sig")
+    oof_df.to_csv(vdir / "oof_predictions.csv", index=False, encoding="utf-8-sig")
     shap_report(model, X, vdir)
     cur.write_text(json.dumps({"version": ver, "created": metrics["created"]}), encoding="utf-8")
-    print(f"\nEn iyi: {best} | {ver} kaydedildi | conformal q80={q80:.3f}, q90={q90:.3f} (ln)")
+    print(f"\nEn iyi: {best} | {ver} kaydedildi | smear={smear_final:.3f} | conformal q80={q80:.3f}, q90={q90:.3f} (ln)")
     return metrics
 
 

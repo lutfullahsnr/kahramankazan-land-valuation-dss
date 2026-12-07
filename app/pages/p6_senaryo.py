@@ -9,7 +9,9 @@ if b is None:
 from src.features.featlib import compute_features
 pts, C, gm = data.points(), data.categories(), data.grid_meta()
 kind = st.radio("Senaryo", ["Emsal (KAKS) artışı", "Yeni metro/durak ekle", "Yeni park ekle"], horizontal=True)
-feat = b["features"]["all"]; pred = lambda F: np.exp(b["model"].predict(F[feat]))
+feat = b["features"]["all"]
+smear = float(b["metrics"].get("smear_factor", 1.0))
+pred = lambda F: np.exp(b["model"].predict(F[feat])) * smear
 if kind.startswith("Emsal"):
     r = pts[pts.point_id == st.selectbox("Baz ilan", pts.point_id)].iloc[0]
     new = st.slider("Yeni KAKS", 0.0, 3.0, float(r.kaks if pd.notna(r.kaks) else 0.0) + 0.2, 0.05)

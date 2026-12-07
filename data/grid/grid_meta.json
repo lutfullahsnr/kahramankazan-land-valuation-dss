@@ -1,9 +1,10 @@
 {
-  "model_version": "v002",
-  "created": "2026-12-07T14:50:13",
+  "model_version": "v006",
+  "created": "2026-12-07T15:40:25",
   "cell_m": 250.0,
   "n_cells": 9836,
-  "median_tl_m2": 901.1610968746263,
+  "median_tl_m2": 1363.3499128557946,
+  "smear_factor": 1.1898370312616573,
   "scenario": {
     "imar_durumu": "Tarla",
     "m2": 4413.0,

@@ -1,0 +1,160 @@
+{
+  "version": "v006",
+  "created": "2026-12-07T15:40:15",
+  "model": "Ridge",
+  "n_train": 300,
+  "smear_factor": 1.1898370312616573,
+  "cv": {
+    "type": "nested, mekânsal blok GroupKFold (mahalle blokları)",
+    "outer_folds": 5,
+    "blocks": 12,
+    "inner_folds": 3,
+    "n_iter": 15,
+    "target": "ln(unit_tl_m2)",
+    "backtransform": "Duan smearing"
+  },
+  "best_cv": {
+    "r2_tl": 0.230213137769951,
+    "rmse_tl": 7446.239342432941,
+    "mae_tl": 3728.963651241238,
+    "r2_log": 0.5713235094969737,
+    "rmse_log": 0.865719608338962,
+    "model": "Ridge",
+    "smear_cv_mean": 1.1602,
+    "fold_r2_mean": 0.03534146967836127,
+    "fold_r2_std": 0.3964397859094989
+  },
+  "comparison": [
+    {
+      "r2_tl": 0.230213137769951,
+      "rmse_tl": 7446.239342432941,
+      "mae_tl": 3728.963651241238,
+      "r2_log": 0.5713235094969737,
+      "rmse_log": 0.865719608338962,
+      "model": "Ridge",
+      "smear_cv_mean": 1.1602,
+      "fold_r2_mean": 0.03534146967836127,
+      "fold_r2_std": 0.3964397859094989
+    },
+    {
+      "r2_tl": 0.1436552158187253,
+      "rmse_tl": 7853.731912789423,
+      "mae_tl": 3998.560154719857,
+      "r2_log": 0.6425206064254201,
+      "rmse_log": 0.7905656261742766,
+      "model": "XGBoost",
+      "smear_cv_mean": 1.022,
+      "fold_r2_mean": -0.28865935858996944,
+      "fold_r2_std": 0.6137787929162352
+    },
+    {
+      "r2_tl": 0.12380123511352048,
+      "rmse_tl": 7944.25292280423,
+      "mae_tl": 4076.0842650987674,
+      "r2_log": 0.6203279629113809,
+      "rmse_log": 0.8147356636844993,
+      "model": "RandomForest",
+      "smear_cv_mean": 1.0279,
+      "fold_r2_mean": -0.17460150375229994,
+      "fold_r2_std": 0.6901148998650709
+    },
+    {
+      "r2_tl": 0.11737223494744253,
+      "rmse_tl": 7973.344643186847,
+      "mae_tl": 4109.420504018354,
+      "r2_log": 0.5954834064007947,
+      "rmse_log": 0.8409701709394416,
+      "model": "LightGBM",
+      "smear_cv_mean": 1.0075,
+      "fold_r2_mean": -0.2972389077477426,
+      "fold_r2_std": 0.6812199007143567
+    }
+  ],
+  "by_imar": [
+    {
+      "imar_durumu": "Tarla",
+      "n": 107,
+      "medyan_tl_m2": 905.8,
+      "r2_tl": 0.045,
+      "rmse_tl": 1253.0,
+      "mae_tl": 788.3,
+      "r2_log": -0.026
+    },
+    {
+      "imar_durumu": "Konut",
+      "n": 75,
+      "medyan_tl_m2": 8500.0,
+      "r2_tl": -0.285,
+      "rmse_tl": 6818.0,
+      "mae_tl": 5080.6,
+      "r2_log": -0.696
+    },
+    {
+      "imar_durumu": "Sanayi",
+      "n": 55,
+      "medyan_tl_m2": 12064.1,
+      "r2_tl": -0.305,
+      "rmse_tl": 14306.9,
+      "mae_tl": 8218.9,
+      "r2_log": -1.759
+    },
+    {
+      "imar_durumu": "Bağ-Bahçe",
+      "n": 30,
+      "medyan_tl_m2": 1299.8,
+      "r2_tl": 0.018,
+      "rmse_tl": 732.4,
+      "mae_tl": 624.9,
+      "r2_log": -0.149
+    },
+    {
+      "imar_durumu": "Ticari",
+      "n": 17,
+      "medyan_tl_m2": 12125.5,
+      "r2_tl": -1.443,
+      "rmse_tl": 7521.1,
+      "mae_tl": 6321.3,
+      "r2_log": -0.07
+    },
+    {
+      "imar_durumu": "Konut+Ticari",
+      "n": 15,
+      "medyan_tl_m2": 14736.8,
+      "r2_tl": -0.814,
+      "rmse_tl": 6975.1,
+      "mae_tl": 4750.9,
+      "r2_log": -2.842
+    }
+  ],
+  "best_params": {
+    "m__alpha": 214.23021757741054
+  },
+  "conformal": {
+    "q80": 1.0855906009965075,
+    "q90": 1.4028409459111888,
+    "method": "split-conformal; artıklar dış-kat (mekânsal CV) tahminlerinden, ln ölçeği"
+  },
+  "previous": {
+    "version": "v005",
+    "created": "2026-12-07T15:37:37",
+    "model": "Ridge",
+    "best_cv": {
+      "r2_tl": 0.230213137769951,
+      "rmse_tl": 7446.239342432941,
+      "mae_tl": 3728.963651241238,
+      "r2_log": 0.5713235094969737,
+      "rmse_log": 0.865719608338962,
+      "model": "Ridge",
+      "smear_cv_mean": 1.1602,
+      "fold_r2_mean": 0.03534146967836127,
+      "fold_r2_std": 0.3964397859094989
+    },
+    "n_train": 300
+  },
+  "dummy_inputs": false,
+  "note": "",
+  "libs": {
+    "sklearn": "1.9.1",
+    "pandas": "3.1.2"
+  }
+}
