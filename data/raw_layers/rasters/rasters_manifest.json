@@ -1,0 +1,87 @@
+{
+  "layers": {
+    "ndvi": {
+      "file": "ndvi.tif",
+      "source": "COPERNICUS/S2_SR_HARMONIZED (B8,B4)",
+      "date_range": "2026-06-04..2026-10-22 (53 sahne, bulut<%30, SCL maskeli median)",
+      "native_resolution_m": 10,
+      "target_resolution_m": 30,
+      "resampling": "10 m -> 30 m ortalama",
+      "nodata": -9999
+    },
+    "ndbi": {
+      "file": "ndbi.tif",
+      "source": "COPERNICUS/S2_SR_HARMONIZED (B11,B8)",
+      "date_range": "2026-06-04..2026-10-22 (53 sahne, bulut<%30, SCL maskeli median)",
+      "native_resolution_m": 20,
+      "target_resolution_m": 30,
+      "resampling": "20/10 m -> 30 m ortalama",
+      "nodata": -9999
+    },
+    "mndwi": {
+      "file": "mndwi.tif",
+      "source": "COPERNICUS/S2_SR_HARMONIZED (B3,B11)",
+      "date_range": "2026-06-04..2026-10-22 (53 sahne, bulut<%30, SCL maskeli median)",
+      "native_resolution_m": 20,
+      "target_resolution_m": 30,
+      "resampling": "20/10 m -> 30 m ortalama",
+      "nodata": -9999
+    },
+    "viirs_ntl": {
+      "file": "viirs_ntl.tif",
+      "source": "NOAA/VIIRS/DNB/MONTHLY_V1/VCMSLCFG avg_rad",
+      "date_range": "son 12 mevcut ay ortalaması",
+      "native_resolution_m": 463,
+      "target_resolution_m": 30,
+      "resampling": "bilinear",
+      "nodata": -9999
+    },
+    "dem": {
+      "file": "dem.tif",
+      "source": "USGS/SRTMGL1_003",
+      "date_range": "2000",
+      "native_resolution_m": 30,
+      "target_resolution_m": 30,
+      "resampling": "bilinear",
+      "nodata": -9999
+    },
+    "slope": {
+      "file": "slope.tif",
+      "source": "USGS/SRTMGL1_003 (ee.Terrain.slope)",
+      "date_range": "2000",
+      "native_resolution_m": 30,
+      "target_resolution_m": 30,
+      "resampling": "bilinear",
+      "nodata": -9999
+    },
+    "builtup": {
+      "file": "builtup.tif",
+      "source": "ESA/WorldCover/v200 sınıf 50 payı",
+      "date_range": "2021",
+      "native_resolution_m": 10,
+      "target_resolution_m": 30,
+      "resampling": "10 m -> 30 m ortalama (0-1)",
+      "nodata": -9999
+    },
+    "landcover": {
+      "file": "landcover.tif",
+      "source": "ESA/WorldCover/v200 Map",
+      "date_range": "2021",
+      "native_resolution_m": 10,
+      "target_resolution_m": 30,
+      "resampling": "10 m -> 30 m mod",
+      "nodata": -9999
+    }
+  },
+  "dummy": false,
+  "grid": {
+    "crs": "EPSG:32636",
+    "res_m": 30,
+    "x0": 440190.0,
+    "y1": 4481640.0,
+    "width": 2177,
+    "height": 2351
+  },
+  "extent_source": "ilan noktaları (GEÇİCİ)",
+  "created": "2026-12-07T13:30:36"
+}
