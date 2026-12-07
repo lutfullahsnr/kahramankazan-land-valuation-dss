@@ -1,6 +1,7 @@
 """Üye B | K4: compute_features(xy, attrs, extras). Eğitim/grid/uygulama farkını sıfırlar."""
 from functools import lru_cache
 import numpy as np, pandas as pd
+from pyproj import Transformer
 from src.features.rasterlib import RasterStack
 from src.features.vectorlib import VectorStack
 
@@ -36,4 +37,16 @@ def mahalle_of(xy):
 
 def compute_features(xy, attrs, extras=None):
     xy = np.asarray(xy, float).reshape(-1, 2); rs, vs = _stacks()
-    return pd.concat([attr_frame(attrs), rs.features(xy), vs.features(xy, extras)], axis=1)
+    out = pd.concat([attr_frame(attrs), rs.features(xy), vs.features(xy, extras)], axis=1)
+    out["x"] = xy[:, 0]
+    out["y"] = xy[:, 1]
+    lon, lat = Transformer.from_crs(cfg_crs(), "EPSG:4326", always_xy=True).transform(xy[:, 0], xy[:, 1])
+    out["lon"] = lon
+    out["lat"] = lat
+    out["mahalle"] = vs.mahalle(xy)
+    return out
+
+
+def cfg_crs():
+    from src.common import cfg
+    return cfg()["crs_proj"]

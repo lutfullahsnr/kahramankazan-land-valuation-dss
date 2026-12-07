@@ -10,7 +10,7 @@ from src.features.featlib import compute_features
 pts, C, gm = data.points(), data.categories(), data.grid_meta()
 kind = st.radio("Senaryo", ["Emsal (KAKS) artışı", "Yeni metro/durak ekle", "Yeni park ekle"], horizontal=True)
 feat = b["features"]["all"]
-smear = float(b["metrics"].get("smear_factor", 1.0))
+smear = float(b["metrics"].get("smear_factor", b["metrics"].get("smear", 1.0)))
 pred = lambda F: np.exp(b["model"].predict(F[feat])) * smear
 if kind.startswith("Emsal"):
     r = pts[pts.point_id == st.selectbox("Baz ilan", pts.point_id)].iloc[0]

@@ -10,12 +10,13 @@ st.caption(f"Doğrulama: {m['cv']['type']}, dış kat: {m['cv']['outer_folds']},
 if m.get("dummy_inputs"):
     st.warning("Bu model SAHTE raster girdileriyle eğitildi.")
 c = st.columns(4); bc = m["best_cv"]
-c[0].metric("En iyi model", m["model"]); c[1].metric("R² (TL/m²)", f"{bc['r2_tl']:.3f}")
-c[2].metric("RMSE (TL/m²)", f"{bc['rmse_tl']:,.0f}"); c[3].metric("n", m["n_train"])
+c[0].metric("En iyi model", m["model"]); c[1].metric("R² (log)", f"{bc['r2_log']:.3f}")
+c[2].metric("R² (TL/m²)", f"{bc['r2_tl']:.3f}"); c[3].metric("Medyan % hata", f"{bc.get('mdape', float('nan')):.1f}")
 st.markdown("#### Model karşılaştırması (mekânsal CV)")
-cmp_ = pd.DataFrame(m["comparison"])[["model", "r2_tl", "rmse_tl", "mae_tl", "r2_log", "fold_r2_mean", "fold_r2_std"]]
+cmp_ = pd.DataFrame(m["comparison"])[["model", "r2_tl", "rmse_tl", "mae_tl", "mdape", "r2_log", "fold_r2_mean", "fold_r2_std"]]
 st.dataframe(cmp_.round(3), use_container_width=True, hide_index=True)
-smear_txt = f" · Duan smearing katsayısı={m['smear_factor']:.3f}" if "smear_factor" in m else ""
+smear_key = m.get("smear_factor", m.get("smear"))
+smear_txt = f" · Duan smearing katsayısı={smear_key:.3f}" if smear_key is not None else ""
 st.caption(f"Güven aralığı: split-conformal (ln ölçeği) q80={m['conformal']['q80']:.3f}, q90={m['conformal']['q90']:.3f}{smear_txt}")
 if (d / "by_imar_cv.csv").exists():
     st.markdown("#### İmar durumuna göre performans kırılımı")

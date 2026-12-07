@@ -33,7 +33,7 @@ def run(cell_m=None, imar=None):
     print(f"{n} hücre ({cell:.0f} m) hesaplanıyor... senaryo: {scen}")
     F = compute_features(np.c_[gx, gy], attrs)
     lp = b["model"].predict(F[b["features"]["all"]]); c = b["metrics"]["conformal"]
-    smear = float(b["metrics"].get("smear_factor", 1.0))
+    smear = float(b["metrics"].get("smear_factor", b["metrics"].get("smear", 1.0)))
     pred = np.exp(lp) * smear
     cells = gpd.GeoDataFrame({"cell_id": np.arange(n), "x": gx, "y": gy, "pred_tl_m2": pred,
                               "lo80": np.exp(lp - c["q80"]) * smear, "hi80": np.exp(lp + c["q80"]) * smear,

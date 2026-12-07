@@ -1,0 +1,114 @@
+{
+  "version": "v008",
+  "created": "2026-12-07T16:00:36",
+  "model": "XGBoost",
+  "n_train": 300,
+  "smear": 1.0209050072652914,
+  "cv": {
+    "type": "nested, mekânsal blok GroupKFold (mahalle blokları)",
+    "outer_folds": 5,
+    "blocks": 12,
+    "inner_folds": 3,
+    "n_iter": 15,
+    "target": "ln(unit_tl_m2)"
+  },
+  "best_cv": {
+    "r2_tl": 0.1436552158187253,
+    "rmse_tl": 7853.731912789423,
+    "mae_tl": 3998.560154719857,
+    "mdape": 47.56966709686239,
+    "r2_log": 0.6425206064254201,
+    "rmse_log": 0.7905656261742766,
+    "model": "XGBoost",
+    "smear_mean": 1.019500400569092,
+    "fold_r2_mean": -0.28865935858996944,
+    "fold_r2_std": 0.6137787929162352
+  },
+  "comparison": [
+    {
+      "r2_tl": 0.1436552158187253,
+      "rmse_tl": 7853.731912789423,
+      "mae_tl": 3998.560154719857,
+      "mdape": 47.56966709686239,
+      "r2_log": 0.6425206064254201,
+      "rmse_log": 0.7905656261742766,
+      "model": "XGBoost",
+      "smear_mean": 1.019500400569092,
+      "fold_r2_mean": -0.28865935858996944,
+      "fold_r2_std": 0.6137787929162352
+    },
+    {
+      "r2_tl": 0.12380123511352048,
+      "rmse_tl": 7944.25292280423,
+      "mae_tl": 4076.0842650987674,
+      "mdape": 50.70088353565261,
+      "r2_log": 0.6203279629113809,
+      "rmse_log": 0.8147356636844993,
+      "model": "RandomForest",
+      "smear_mean": 1.0290368579457625,
+      "fold_r2_mean": -0.17460150375229994,
+      "fold_r2_std": 0.6901148998650709
+    },
+    {
+      "r2_tl": 0.11737223494744253,
+      "rmse_tl": 7973.344643186847,
+      "mae_tl": 4109.420504018354,
+      "mdape": 49.26758566735988,
+      "r2_log": 0.5954834064007947,
+      "rmse_log": 0.8409701709394416,
+      "model": "LightGBM",
+      "smear_mean": 1.0068362293352633,
+      "fold_r2_mean": -0.2972389077477426,
+      "fold_r2_std": 0.6812199007143567
+    },
+    {
+      "r2_tl": 0.230213137769951,
+      "rmse_tl": 7446.239342432941,
+      "mae_tl": 3728.963651241238,
+      "mdape": 52.50709435677646,
+      "r2_log": 0.5713235094969737,
+      "rmse_log": 0.865719608338962,
+      "model": "Ridge",
+      "smear_mean": 1.1614813606091803,
+      "fold_r2_mean": 0.03534146967836127,
+      "fold_r2_std": 0.3964397859094989
+    }
+  ],
+  "best_params": {
+    "m__subsample": 1.0,
+    "m__reg_lambda": 1,
+    "m__n_estimators": 200,
+    "m__min_child_weight": 3,
+    "m__max_depth": 4,
+    "m__learning_rate": 0.02,
+    "m__colsample_bytree": 1.0
+  },
+  "conformal": {
+    "q80": 1.0596955806772081,
+    "q90": 1.3655784066408039,
+    "method": "split-conformal; artıklar dış-kat (mekânsal CV) tahminlerinden, ln ölçeği"
+  },
+  "previous": {
+    "version": "v007",
+    "created": "2026-12-07T15:53:01",
+    "model": "XGBoost",
+    "best_cv": {
+      "r2_tl": 0.14010398971920845,
+      "rmse_tl": 7869.999614189326,
+      "mae_tl": 4001.120813323778,
+      "mdape": 47.86628201439424,
+      "r2_log": 0.6425206064254201,
+      "rmse_log": 0.7905656261742766,
+      "model": "XGBoost",
+      "fold_r2_mean": -0.25492914343443507,
+      "fold_r2_std": 0.6151291916321183
+    },
+    "n_train": 300
+  },
+  "dummy_inputs": false,
+  "note": "",
+  "libs": {
+    "sklearn": "1.9.1",
+    "pandas": "3.1.2"
+  }
+}
