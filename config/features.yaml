@@ -1,0 +1,71 @@
+# config/features.yaml
+# Kontrat 1, 2 ve 3 üzerinden üretilecek model öznitelik sözlüğü
+
+target:
+  raw_column: "unit_tl_m2"
+  transformed_column: "log_unit_tl_m2"
+  transform: "log1p"
+
+identifiers:
+  - "point_id"
+  - "x"
+  - "y"
+  - "lat"
+  - "lon"
+  - "ilan_tarihi"
+  - "koordinat_kalitesi"
+
+# 1. Parsel / İlan Öznitelikleri (Kontrat 1)
+parcel_features:
+  numeric:
+    - "m2"
+    - "log_m2"
+    - "kaks"
+    - "gabari"
+  binary:
+    - "kaks_eksik"
+  categorical:
+    - "bolge"
+    - "imar_durumu"
+    - "tapu_durumu"
+    - "kimden"
+    - "mahalle"
+
+# 2. Uzaktan Algılama & Topografya Öznitelikleri (Kontrat 2 - GEE Rasters)
+raster_features:
+  buffer_radii_m: [250, 500, 1000]
+  point_sample_layers:
+    - "dem"
+    - "slope"
+    - "landcover"
+  zonal_mean_layers:
+    - "ndvi"
+    - "ndbi"
+    - "mndwi"
+    - "viirs_ntl"
+    - "builtup"
+
+# 3. Mekânsal Erişilebilirlik & Çevre Öznitelikleri (Kontrat 3 - OSM Vectors)
+vector_features:
+  euclidean_distances_m:
+    - "dist_d750_m"
+    - "dist_osb_m"
+    - "dist_ana_yol_m"
+    - "dist_ilce_merkezi_m"
+    - "dist_okul_m"
+    - "dist_hastane_m"
+    - "dist_durak_m"
+    - "dist_park_m"
+  density_counts_1000m:
+    - "poi_count_1000m"
+    - "road_length_1000m"
+  spatial_joins:
+    - "mahalle_osm"
+    - "in_osb_buffer_500m"
+
+# Doğrulama ve Eğitim Kuralları
+validation:
+  cv_strategy: "SpatialGroupKFold"
+  n_splits: 5
+  group_column: "mahalle"
+  random_state: 42

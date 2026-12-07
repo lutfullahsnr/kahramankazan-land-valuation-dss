@@ -1,0 +1,66 @@
+# config/paths.yaml
+# Kahramankazan Mekânsal Arsa Değerleme KDS - Ortak Dosya Yolları
+
+project:
+  name: "kahramankazan-land-valuation-dss"
+  crs_projected: "EPSG:32636"
+  crs_geographic: "EPSG:4326"
+  study_area: "Kahramankazan, Ankara"
+
+data:
+  private:
+    dir: "data/private"
+    raw_csv: "data/private/value_points_raw.csv"
+    clean_private_csv: "data/private/value_points_private.csv"
+    problems_csv: "data/private/clean_problems.csv"
+
+  processed:
+    dir: "data/processed"
+    points_csv: "data/processed/value_points.csv"
+    points_gpkg: "data/processed/value_points.gpkg"
+    points_geojson: "data/processed/value_points.geojson"
+    points_shp: "data/processed/value_points.shp"
+    mahalle_map_csv: "data/processed/mahalle_eslestirme.csv"
+    features_parquet: "data/processed/features_table.parquet"
+    features_csv: "data/processed/features_table.csv"
+
+  raw_layers:
+    rasters:
+      dir: "data/raw_layers/rasters"
+      manifest: "data/raw_layers/rasters/rasters_manifest.json"
+      ndvi: "data/raw_layers/rasters/ndvi.tif"
+      ndbi: "data/raw_layers/rasters/ndbi.tif"
+      mndwi: "data/raw_layers/rasters/mndwi.tif"
+      viirs_ntl: "data/raw_layers/rasters/viirs_ntl.tif"
+      dem: "data/raw_layers/rasters/dem.tif"
+      slope: "data/raw_layers/rasters/slope.tif"
+      builtup: "data/raw_layers/rasters/builtup.tif"
+      landcover: "data/raw_layers/rasters/landcover.tif"
+
+    vectors:
+      dir: "data/raw_layers/vectors"
+      osm_gpkg: "data/raw_layers/vectors/osm.gpkg"
+      layers:
+        boundary: "ilce_siniri"
+        neighborhoods: "mahalleler"
+        d750: "d750_aksi"
+        osb: "osb_alanlari"
+        main_roads: "ana_yollar"
+        pois: "poi_noktalari"
+
+  grid:
+    dir: "data/grid"
+    cells_gpkg: "data/grid/kahramankazan_grid_250m.gpkg"
+    predictions_gpkg: "data/grid/grid_predictions.gpkg"
+    predictions_geojson: "data/grid/grid_predictions.geojson"
+
+models:
+  dir: "models"
+  best_model: "models/best_valuation_pipeline.joblib"
+  conformal_bounds: "models/conformal_intervals.json"
+  metrics_json: "models/cv_metrics.json"
+  shap_summary: "models/shap_importance.csv"
+
+outputs:
+  figures: "docs/figures"
+  reports: "docs/reports"
