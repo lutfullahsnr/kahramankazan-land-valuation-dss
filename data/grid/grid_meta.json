@@ -1,0 +1,16 @@
+{
+  "model_version": "v002",
+  "created": "2026-12-07T14:50:13",
+  "cell_m": 250.0,
+  "n_cells": 9836,
+  "median_tl_m2": 901.1610968746263,
+  "scenario": {
+    "imar_durumu": "Tarla",
+    "m2": 4413.0,
+    "kaks": 0.0,
+    "gabari": 0.0,
+    "tapu_durumu": "Müstakil",
+    "kimden": "Emlak Ofisinden"
+  },
+  "dummy_inputs": false
+}

@@ -1,0 +1,87 @@
+{
+  "version": "v001",
+  "created": "2026-12-07T14:49:16",
+  "model": "XGBoost",
+  "n_train": 300,
+  "cv": {
+    "type": "nested, mekânsal blok GroupKFold (mahalle blokları)",
+    "outer_folds": 5,
+    "blocks": 12,
+    "inner_folds": 3,
+    "n_iter": 5,
+    "target": "ln(unit_tl_m2)"
+  },
+  "best_cv": {
+    "r2_tl": -0.006391704397016529,
+    "rmse_tl": 1640635.6628377251,
+    "mae_tl": 140159.28658365895,
+    "r2_log": 0.45485194962422437,
+    "rmse_log": 1.1015504336581725,
+    "model": "XGBoost",
+    "fold_r2_mean": -15.85270754735561,
+    "fold_r2_std": 25.059576216464183
+  },
+  "comparison": [
+    {
+      "r2_tl": -0.006391704397016529,
+      "rmse_tl": 1640635.6628377251,
+      "mae_tl": 140159.28658365895,
+      "r2_log": 0.45485194962422437,
+      "rmse_log": 1.1015504336581725,
+      "model": "XGBoost",
+      "fold_r2_mean": -15.85270754735561,
+      "fold_r2_std": 25.059576216464183
+    },
+    {
+      "r2_tl": -0.00643805419905763,
+      "rmse_tl": 1640673.4424926706,
+      "mae_tl": 137615.5451607062,
+      "r2_log": 0.5489872751895355,
+      "rmse_log": 1.0019396231584137,
+      "model": "LightGBM",
+      "fold_r2_mean": -0.5558984902583287,
+      "fold_r2_std": 0.8286997410057528
+    },
+    {
+      "r2_tl": -0.0066211044662234375,
+      "rmse_tl": 1640822.6379926866,
+      "mae_tl": 138189.54753353074,
+      "r2_log": 0.38455515190469824,
+      "rmse_log": 1.1704199732761196,
+      "model": "Ridge",
+      "fold_r2_mean": -0.09106795807679906,
+      "fold_r2_std": 0.6406681885948005
+    },
+    {
+      "r2_tl": -0.006759846164226646,
+      "rmse_tl": 1640935.7106643354,
+      "mae_tl": 138118.39492955728,
+      "r2_log": 0.49942153998734606,
+      "rmse_log": 1.0555607502027538,
+      "model": "RandomForest",
+      "fold_r2_mean": -0.11187136016836736,
+      "fold_r2_std": 0.618782628419842
+    }
+  ],
+  "best_params": {
+    "m__subsample": 1.0,
+    "m__reg_lambda": 5,
+    "m__n_estimators": 800,
+    "m__min_child_weight": 3,
+    "m__max_depth": 4,
+    "m__learning_rate": 0.1,
+    "m__colsample_bytree": 0.6
+  },
+  "conformal": {
+    "q80": 1.2075234841598288,
+    "q90": 1.5863232440975779,
+    "method": "split-conformal; artıklar dış-kat (mekânsal CV) tahminlerinden, ln ölçeği"
+  },
+  "previous": null,
+  "dummy_inputs": false,
+  "note": "",
+  "libs": {
+    "sklearn": "1.9.1",
+    "pandas": "3.1.2"
+  }
+}

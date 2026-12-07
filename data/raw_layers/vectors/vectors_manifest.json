@@ -1,0 +1,23 @@
+{
+  "source": "OpenStreetMap (osmnx / Overpass)",
+  "downloaded": "2026-12-07",
+  "crs": "EPSG:32636",
+  "mahalle_admin_levels": [
+    "8",
+    "9",
+    "10"
+  ],
+  "layer_counts": {
+    "ilce_siniri": 1,
+    "mahalle_siniri": 31,
+    "ana_yol": 866,
+    "d750": 66,
+    "sanayi": 46,
+    "osb": 2,
+    "ilce_merkezi": 1,
+    "durak": 299,
+    "okul": 54,
+    "hastane": 2,
+    "park": 274
+  }
+}

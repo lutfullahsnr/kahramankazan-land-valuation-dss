@@ -1,0 +1,55 @@
+"""Üye B | Vektör katmanlarından mesafe ve yoğunluk öznitelikleri (+ What-If için sanal nokta desteği)."""
+import geopandas as gpd, numpy as np, pandas as pd, shapely
+from shapely import STRtree
+from src.common import cfg, path
+
+DIST = {"ilce_merkezi": "dist_ilce_merkezi", "d750": "dist_d750", "osb": "dist_osb", "ana_yol": "dist_ana_yol",
+        "durak": "dist_durak", "okul": "dist_okul", "hastane": "dist_hastane", "park": "dist_park"}
+COUNT = {"durak": ("n_durak_1000", 1000), "okul": ("n_okul_1000", 1000), "park": ("n_park_1000", 1000)}
+SCEN = {"metro": "durak", "park": "park"}   # What-If: eklenen nokta türü -> katman
+
+
+class VectorStack:
+    def __init__(self, gpkg=None):
+        gpkg = gpkg or path("vectors_gpkg"); crs = cfg()["crs_proj"]
+        names = set(gpd.list_layers(gpkg)["name"]); self.g, self.tree = {}, {}
+        for n in set(DIST) | {"mahalle_siniri", "ilce_siniri"}:
+            if n in names:
+                self.g[n] = gpd.read_file(gpkg, layer=n).to_crs(crs)
+                if n in DIST:
+                    self.tree[n] = STRtree(self.g[n].geometry.values)
+
+    def _dist(self, n, pts):
+        if n not in self.tree:
+            return np.full(len(pts), np.nan)
+        return self.tree[n].query_nearest(pts, return_distance=True, all_matches=False)[1]
+
+    def features(self, xy, extras=None):
+        xy = np.asarray(xy, float).reshape(-1, 2); pts = shapely.points(xy[:, 0], xy[:, 1])
+        ex = {k: shapely.points(np.asarray(v, float).reshape(-1, 2)[:, 0], np.asarray(v, float).reshape(-1, 2)[:, 1])
+              for k, v in (extras or {}).items() if len(v)}
+        o = {}
+        for n, col in DIST.items():
+            d = self._dist(n, pts)
+            for kind, e in ex.items():
+                if SCEN.get(kind) == n:
+                    d = np.fmin(d, np.min([shapely.distance(pts, p) for p in e], axis=0))
+            o[col] = d
+        for n, (col, r) in COUNT.items():
+            if n in self.tree:
+                cnt = np.bincount(self.tree[n].query(shapely.buffer(pts, r), predicate="intersects")[0], minlength=len(pts)).astype(float)
+            else:
+                cnt = np.full(len(pts), np.nan)
+            for kind, e in ex.items():
+                if SCEN.get(kind) == n:
+                    cnt = cnt + np.sum([shapely.distance(pts, p) <= r for p in e], axis=0)
+            o[col] = cnt
+        return pd.DataFrame(o)
+
+    def mahalle(self, xy):
+        xy = np.asarray(xy, float).reshape(-1, 2)
+        if "mahalle_siniri" not in self.g:
+            return np.array([""] * len(xy), dtype=object)
+        p = gpd.GeoDataFrame(geometry=shapely.points(xy[:, 0], xy[:, 1]), crs=cfg()["crs_proj"])
+        j = gpd.sjoin(p, self.g["mahalle_siniri"][["name", "geometry"]], how="left", predicate="within")
+        return j[~j.index.duplicated()].reindex(range(len(p)))["name"].fillna("").values

@@ -1,0 +1,96 @@
+{
+  "version": "v002",
+  "created": "2026-12-07T14:49:53",
+  "model": "Ridge",
+  "n_train": 300,
+  "cv": {
+    "type": "nested, mekânsal blok GroupKFold (mahalle blokları)",
+    "outer_folds": 5,
+    "blocks": 12,
+    "inner_folds": 3,
+    "n_iter": 15,
+    "target": "ln(unit_tl_m2)"
+  },
+  "best_cv": {
+    "r2_tl": -0.006264977252335546,
+    "rmse_tl": 1640532.3632885835,
+    "mae_tl": 138055.46328492643,
+    "r2_log": 0.403428699923856,
+    "rmse_log": 1.1523338840619661,
+    "model": "Ridge",
+    "fold_r2_mean": -0.10163799351846903,
+    "fold_r2_std": 0.6669347646516096
+  },
+  "comparison": [
+    {
+      "r2_tl": -0.006264977252335546,
+      "rmse_tl": 1640532.3632885835,
+      "mae_tl": 138055.46328492643,
+      "r2_log": 0.403428699923856,
+      "rmse_log": 1.1523338840619661,
+      "model": "Ridge",
+      "fold_r2_mean": -0.10163799351846903,
+      "fold_r2_std": 0.6669347646516096
+    },
+    {
+      "r2_tl": -0.006438071788805955,
+      "rmse_tl": 1640673.4568298832,
+      "mae_tl": 137616.9658057455,
+      "r2_log": 0.5525875462229937,
+      "rmse_log": 0.997932550041275,
+      "model": "LightGBM",
+      "fold_r2_mean": -0.5724858409780913,
+      "fold_r2_std": 0.8251344739818687
+    },
+    {
+      "r2_tl": -0.006535233880656133,
+      "rmse_tl": 1640752.6506831115,
+      "mae_tl": 137843.18436531402,
+      "r2_log": 0.5475361289694478,
+      "rmse_log": 1.003550213231185,
+      "model": "RandomForest",
+      "fold_r2_mean": -0.09343531792555601,
+      "fold_r2_std": 0.6311641619929588
+    },
+    {
+      "r2_tl": -0.006662313926564911,
+      "rmse_tl": 1640856.223978071,
+      "mae_tl": 139880.23661192722,
+      "r2_log": 0.48450929774744467,
+      "rmse_log": 1.071167956287405,
+      "model": "XGBoost",
+      "fold_r2_mean": -13.031456078139598,
+      "fold_r2_std": 25.81831839705989
+    }
+  ],
+  "best_params": {
+    "m__alpha": 9.846738873614559
+  },
+  "conformal": {
+    "q80": 1.20639329422841,
+    "q90": 1.6741813957193,
+    "method": "split-conformal; artıklar dış-kat (mekânsal CV) tahminlerinden, ln ölçeği"
+  },
+  "previous": {
+    "version": "v001",
+    "created": "2026-12-07T14:49:16",
+    "model": "XGBoost",
+    "best_cv": {
+      "r2_tl": -0.006391704397016529,
+      "rmse_tl": 1640635.6628377251,
+      "mae_tl": 140159.28658365895,
+      "r2_log": 0.45485194962422437,
+      "rmse_log": 1.1015504336581725,
+      "model": "XGBoost",
+      "fold_r2_mean": -15.85270754735561,
+      "fold_r2_std": 25.059576216464183
+    },
+    "n_train": 300
+  },
+  "dummy_inputs": false,
+  "note": "",
+  "libs": {
+    "sklearn": "1.9.1",
+    "pandas": "3.1.2"
+  }
+}
