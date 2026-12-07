@@ -18,8 +18,33 @@ def meta():
 
 def header():
     m = meta()
-    st.markdown(f"### {m['title']}")
-    st.caption(f"{m['course']} · Grup: {', '.join(m['members'])} · **Danışman: {m['advisor']}**")
+    members_html = " &nbsp;|&nbsp; ".join(m["members"])
+    st.markdown(
+        f"""
+        <div style="
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            border-left: 5px solid #38bdf8;
+            border-radius: 10px;
+            padding: 18px 22px;
+            margin-bottom: 16px;
+            color: #f8fafc;
+        ">
+            <div style="font-size: 0.9rem; font-weight: 600; color: #38bdf8; letter-spacing: 0.4px; margin-bottom: 4px;">
+                {m['course']}
+            </div>
+            <div style="font-size: 1.45rem; font-weight: 700; line-height: 1.3; margin-bottom: 10px;">
+                {m['title']}
+            </div>
+            <div style="font-size: 1.02rem; color: #e2e8f0; margin-bottom: 4px;">
+                <strong>Grup Üyeleri:</strong> {members_html}
+            </div>
+            <div style="font-size: 1.02rem; color: #cbd5e1;">
+                <strong>Danışman:</strong> {m['advisor']}
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     if rasters_are_dummy():
         st.warning("DEMO: SAHTE raster girdileri kullanılıyor; sonuçlar gerçek değildir.")
 
