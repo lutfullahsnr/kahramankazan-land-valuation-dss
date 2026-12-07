@@ -6,17 +6,22 @@ b = data.bundle()
 st.subheader("What-If senaryoları")
 if b is None:
     st.info("Senaryo simülasyonu eğitilmiş model gerektirir (şu an DEMO moddasınız)."); st.stop()
-from src.features.featlib import compute_features
 pts, C, gm = data.points(), data.categories(), data.grid_meta()
 kind = st.radio("Senaryo", ["Emsal (KAKS) artışı", "Yeni metro/durak ekle", "Yeni park ekle"], horizontal=True)
 feat = b["features"]["all"]
 smear = float(b["metrics"].get("smear_factor", b["metrics"].get("smear", 1.0)))
-pred = lambda F: np.exp(b["model"].predict(F[feat])) * smear
+
+
+def pred(xy, attrs, extras=None):
+    F = data._prep_features(xy, attrs, b, extras)
+    return np.exp(b["model"].predict(F[feat])) * smear
+
+
 if kind.startswith("Emsal"):
     r = pts[pts.point_id == st.selectbox("Baz ilan", pts.point_id)].iloc[0]
     new = st.slider("Yeni KAKS", 0.0, 3.0, float(r.kaks if pd.notna(r.kaks) else 0.0) + 0.2, 0.05)
     a0 = pd.DataFrame([{k: r[k] for k in ("m2", "kaks", "gabari", "imar_durumu", "tapu_durumu", "kimden")}]); a1 = a0.copy(); a1["kaks"] = new
-    xy = [[r.x, r.y]]; p0, p1 = pred(compute_features(xy, a0))[0], pred(compute_features(xy, a1))[0]
+    xy = [[r.x, r.y]]; p0, p1 = pred(xy, a0)[0], pred(xy, a1)[0]
     c = st.columns(3); c[0].metric("Mevcut tahmin (TL/m²)", f"{p0:,.0f}"); c[1].metric("Senaryo (TL/m²)", f"{p1:,.0f}", f"%{(p1 / p0 - 1) * 100:+.1f}")
     c[2].metric("Toplam değer değişimi (TL)", f"{(p1 - p0) * r.m2:,.0f}")
     st.caption("Not: KAKS etkisi modelin ilan verisinden öğrendiği ilişkidir; yasal imar değişikliği anlamına gelmez.")
@@ -36,7 +41,7 @@ else:
     attrs = pd.DataFrame({k: [np.nan if sc.get(k) is None else sc[k]] * n for k in ("m2", "kaks", "gabari")} |
                          {k: [sc.get(k, C[k][0])] * n for k in ("imar_durumu", "tapu_durumu", "kimden")})
     xy = cells[["x", "y"]].values
-    cells["p0"], cells["p1"] = pred(compute_features(xy, attrs)), pred(compute_features(xy, attrs, {ek: [(x, y)]}))
+    cells["p0"], cells["p1"] = pred(xy, attrs), pred(xy, attrs, {ek: [(x, y)]})
     cells["degisim"] = 100 * (cells.p1 / cells.p0 - 1)
     c = st.columns(3); c[0].metric("Etkilenen hücre", n); c[1].metric("Ortalama değişim", f"%{cells.degisim.mean():+.2f}"); c[2].metric("En yüksek", f"%{cells.degisim.max():+.2f}")
     vmax = max(abs(cells.degisim).max(), 0.1); cm = bcm.LinearColormap(["#2c7bb6", "#ffffbf", "#d7191c"], vmin=-vmax, vmax=vmax, caption="Tahmin değişimi (%)")

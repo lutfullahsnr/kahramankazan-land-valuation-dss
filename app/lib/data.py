@@ -97,13 +97,37 @@ def overlay(df, col, cmap="viridis", pct=(2, 98)):
     return uri, [[min(lats), min(lons)], [max(lats), max(lons)]], float(vmin), float(vmax)
 
 
+def _prep_features(xy, attrs, b, extras=None):
+    from src.features.featlib import compute_features, mahalle_of
+    xy = np.asarray(xy, dtype=float)
+    F = compute_features(xy, attrs, extras).copy()
+    feat = b["features"]["all"]
+    if "x" in feat and "x" not in F.columns:
+        F["x"] = xy[:, 0]
+    if "y" in feat and "y" not in F.columns:
+        F["y"] = xy[:, 1]
+    if ("lat" in feat or "lon" in feat) and ("lat" not in F.columns or "lon" not in F.columns):
+        lons, lats = TO_LL.transform(xy[:, 0], xy[:, 1])
+        if "lon" in feat and "lon" not in F.columns:
+            F["lon"] = lons
+        if "lat" in feat and "lat" not in F.columns:
+            F["lat"] = lats
+    if "mahalle" in feat and "mahalle" not in F.columns:
+        F["mahalle"] = mahalle_of(xy)
+    if "log_m2" in feat and "log_m2" not in F.columns and "m2" in F.columns:
+        F["log_m2"] = np.log(np.maximum(pd.to_numeric(F["m2"], errors="coerce"), 1.0))
+    for col in feat:
+        if col not in F.columns:
+            F[col] = np.nan
+    return F
+
+
 def predict_point(x, y, attrs, extras=None):
     b = bundle()
     if b is None:
         p = float(demo_idw(x, y)[0])
         return {"pred": p, "lo80": p * .8, "hi80": p * 1.2, "lo90": p * .75, "hi90": p * 1.3, "demo": True}
-    from src.features.featlib import compute_features
-    F = compute_features(np.array([[x, y]]), pd.DataFrame([attrs]), extras)
+    F = _prep_features([[x, y]], pd.DataFrame([attrs]), b, extras)
     lp = float(b["model"].predict(F[b["features"]["all"]])[0]); c = b["metrics"]["conformal"]
     smear = float(b["metrics"].get("smear_factor", b["metrics"].get("smear", 1.0)))
     return {"pred": float(np.exp(lp) * smear),

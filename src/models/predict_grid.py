@@ -4,6 +4,7 @@ import argparse, datetime as dt, json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import geopandas as gpd, numpy as np, pandas as pd, shapely
+from pyproj import Transformer
 from src.common import cfg, path
 from src.features.featlib import compute_features, mahalle_of, vector_stack
 from src.models.registry import load_current
@@ -31,14 +32,31 @@ def run(cell_m=None, imar=None):
             "tapu_durumu": md(pts["tapu_durumu"]), "kimden": md(pts["kimden"])}
     attrs = pd.DataFrame({k: [v] * n for k, v in scen.items()})
     print(f"{n} hücre ({cell:.0f} m) hesaplanıyor... senaryo: {scen}")
-    F = compute_features(np.c_[gx, gy], attrs)
-    lp = b["model"].predict(F[b["features"]["all"]]); c = b["metrics"]["conformal"]
+    F = compute_features(np.c_[gx, gy], attrs).copy()
+    feat = b["features"]["all"]
+    mah = mahalle_of(np.c_[gx, gy])
+    if "x" in feat and "x" not in F.columns:
+        F["x"] = gx
+    if "y" in feat and "y" not in F.columns:
+        F["y"] = gy
+    if ("lat" in feat or "lon" in feat) and ("lat" not in F.columns or "lon" not in F.columns):
+        lons, lats = Transformer.from_crs(crs, 4326, always_xy=True).transform(gx, gy)
+        if "lon" in feat and "lon" not in F.columns:
+            F["lon"] = lons
+        if "lat" in feat and "lat" not in F.columns:
+            F["lat"] = lats
+    if "mahalle" in feat and "mahalle" not in F.columns:
+        F["mahalle"] = mah
+    for col in feat:
+        if col not in F.columns:
+            F[col] = np.nan
+    lp = b["model"].predict(F[feat]); c = b["metrics"]["conformal"]
     smear = float(b["metrics"].get("smear_factor", b["metrics"].get("smear", 1.0)))
     pred = np.exp(lp) * smear
     cells = gpd.GeoDataFrame({"cell_id": np.arange(n), "x": gx, "y": gy, "pred_tl_m2": pred,
                               "lo80": np.exp(lp - c["q80"]) * smear, "hi80": np.exp(lp + c["q80"]) * smear,
                               "lo90": np.exp(lp - c["q90"]) * smear, "hi90": np.exp(lp + c["q90"]) * smear,
-                              "price_index": 100 * pred / np.median(pred), "mahalle": mahalle_of(np.c_[gx, gy])},
+                              "price_index": 100 * pred / np.median(pred), "mahalle": mah},
                              geometry=shapely.box(gx - cell / 2, gy - cell / 2, gx + cell / 2, gy + cell / 2), crs=crs)
     med = float(np.median(pred))
     mi = cells.groupby("mahalle")["pred_tl_m2"].agg(median_tl_m2="median", n_cells="count").reset_index()
