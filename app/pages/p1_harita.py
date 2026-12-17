@@ -23,7 +23,7 @@ if not sel.any():
     st.info("En az bir değer sınıfı seçin."); st.stop()
 view = df.copy(); view.loc[~sel, col] = np.nan   # seçilmeyen hücreler şeffaf; ızgara geometrisi değişmez
 uri, bnd, vmin, vmax = data.overlay(view, col, cmap)
-m = folium.Map(location=[(bnd[0][0] + bnd[1][0]) / 2, (bnd[0][1] + bnd[1][1]) / 2], zoom_start=10, tiles="CartoDB positron" if online else None)
+m = folium.Map(location=[(bnd[0][0] + bnd[1][0]) / 2, (bnd[0][1] + bnd[1][1]) / 2], zoom_start=10, tiles="OpenStreetMap" if online else None)
 folium.raster_layers.ImageOverlay(uri, bounds=bnd, opacity=0.75, name=cap).add_to(m)
 b = data.boundary_ll()
 if b is not None:

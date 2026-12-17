@@ -15,7 +15,7 @@ elif mode == "Koordinat gir":
     loc = (st.number_input("Enlem", value=float(pts.lat.median()), format="%.5f"),
            st.number_input("Boylam", value=float(pts.lon.median()), format="%.5f"))
 else:
-    m = folium.Map(location=[pts.lat.median(), pts.lon.median()], zoom_start=11, tiles="CartoDB positron" if st.checkbox("Çevrimiçi altlık (isteğe bağlı)", value=True) else None)
+    m = folium.Map(location=[pts.lat.median(), pts.lon.median()], zoom_start=11, tiles="OpenStreetMap" if st.checkbox("Çevrimiçi altlık (isteğe bağlı)", value=True) else None)
     b = data.boundary_ll()
     if b is not None:
         folium.GeoJson(b.to_json(), style_function=lambda _: {"fill": False, "color": "#333"}).add_to(m)
