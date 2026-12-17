@@ -183,3 +183,5 @@ data/private/
 # Uygulamadan (p7) yüklenen kullanıcı verisi: yerel denemeler depoya girmesin
 data/raw_layers/vectors/user_layers.gpkg
 data/processed/features_table_user.parquet
+# OSMnx/Overpass indirme önbelleği: 01_fetch_osm_vectors.py yeniden üretir
+/cache/
