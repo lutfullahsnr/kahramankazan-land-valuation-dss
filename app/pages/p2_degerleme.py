@@ -57,4 +57,5 @@ row = {**d, "lat": loc[0], "lon": loc[1], "tahmin_tl_m2": res["pred"], "lo80": r
 st.download_button("Sonucu indir (CSV)", pd.DataFrame([row]).to_csv(index=False).encode("utf-8-sig"), "degerleme_sonucu.csv", "text/csv")
 if "features" in res:
     with st.expander("Bu nokta için yerelde hesaplanan öznitelikler"):
-        st.dataframe(res["features"].T.rename(columns={0: "değer"}))
+        # transpoz sonrası 'değer' sütunu sayı + metin (imar, mahalle...) karışık -> Arrow hatası; metne çevir
+        st.dataframe(res["features"].T.rename(columns={0: "değer"}).astype(str))

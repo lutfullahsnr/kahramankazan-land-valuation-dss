@@ -1,4 +1,4 @@
-import datetime as dt, json, numpy as np, pandas as pd, geopandas as gpd, streamlit as st
+import datetime as dt, gc, json, numpy as np, pandas as pd, geopandas as gpd, streamlit as st
 from src.common import cfg, path
 from app.lib import data
 from src.features import vectorlib
@@ -121,12 +121,14 @@ ul = vectorlib.read_user_layers()
 st.write(f"Bekleyen yeni ilan: **{0 if pending is None else len(pending)}** · kullanıcı öznitelik katmanı: "
          f"**{', '.join(f'{k} ({len(v)})' for k, v in ul.items()) if ul else 'yok'}**")
 best = b["metrics"]["model"]
-QUICK_ITER = 15 if best == "Ridge" else 5   # Ridge saniyeler içinde biter; ağaç modellerinde deneme sayısı düşürülür
-mode = st.radio("Eğitim modu", [f"Hızlı: yalnızca mevcut en iyi model ({best}), n_iter={QUICK_ITER}",
-                                "Tam: 6 model karşılaştırması, n_iter=15 (bulutta çok uzun sürebilir)"])
+best_params = b["metrics"].get("best_params") or None   # hızlı mod: arama yok, mevcut sürümün hiperparametreleri sabit
+mode = st.radio("Eğitim modu", [f"Hızlı (az bellek): yalnızca mevcut en iyi model ({best}), "
+                                + ("önceki sürümün hiperparametreleriyle, arama yok" if best_params else "n_iter=5"),
+                                "Tam: 6 model karşılaştırması, n_iter=15 (bulutta çok uzun sürebilir / bellek aşabilir)"])
 quick = mode.startswith("Hızlı")
-st.caption("Her iki mod da aynı nested mekânsal blok CV'yi kullanır; hızlı mod yalnızca aday model sayısını (ve ağaç "
-           "modellerinde hiperparametre deneme sayısını) azaltır. Model karşılaştırma tablosu için tam mod (veya CLI) kullanılmalıdır.")
+st.caption("Hızlı mod: aynı mekânsal blok CV ile 5 kat + 1 son fit (hiperparametre araması yok, tek iş parçacığı, SHAP hafif). "
+           "Hiperparametreler tüm veride önceden seçildiği için CV skoru tam moddakinden biraz iyimser olabilir. "
+           "Model karşılaştırma tablosu için tam mod (veya CLI) kullanılmalıdır.")
 if st.button("Modeli güncelle ve yeniden eğit", type="primary", disabled=pending is None and not ul):
     from src.features import featlib
     from src.features.featlib import compute_features, mahalle_of
@@ -151,14 +153,20 @@ if st.button("Modeli güncelle ve yeniden eğit", type="primary", disabled=pendi
                                            "mahalle": mahalle_of(pending[["x", "y"]].values),
                                            "x": pending.x.values, "y": pending.y.values, "lat": pending.lat.values, "lon": pending.lon.values,
                                            "unit_tl_m2": (pending.fiyat_tl / pending.m2).values}), F[num + cat]], axis=1)
-            parts.append(new[keep])
+            parts.append(new[keep]); del F, new
         tbl = pd.concat(parts, ignore_index=True)
+        del parts, base, vec; gc.collect()   # büyük ara tabloları eğitime girmeden bırak
+        tbl.to_parquet(path("features_table_user"), index=False)
         note = "; ".join(x for x in [f"kullanıcı ilanı: +{len(pending)}" if pending is not None else "",
                                      "kullanıcı katmanı: " + ", ".join(f"{k}+{len(v)}" for k, v in ul.items()) if ul else "",
                                      "hızlı mod" if quick else "tam mod"] if x)
-        met = train_evaluate.run(tbl, cols, n_iter=QUICK_ITER if quick else 15, only=[best] if quick else None, note=note)
-        tbl.to_parquet(path("features_table_user"), index=False)
-        predict_grid.run()
+        st.cache_data.clear(); st.cache_resource.clear(); gc.collect()   # eski model paketi ve grid önbelleğini boşalt
+        if quick:
+            met = train_evaluate.run(tbl, cols, n_iter=5, only=[best], note=note, n_jobs=1, fixed_params=best_params, light=True)
+        else:
+            met = train_evaluate.run(tbl, cols, n_iter=15, note=note, n_jobs=1)   # uygulamada tek iş parçacığı (paralel kopya yok)
+        del tbl; gc.collect()
+        predict_grid.run(); gc.collect()
         st.cache_data.clear(); st.cache_resource.clear(); st.session_state.pop("new_listings", None)
     st.success(f"Model güncellendi: {met['version']} ({met['created']}) · {note}")
     cur, pv = met["best_cv"], met.get("previous")
