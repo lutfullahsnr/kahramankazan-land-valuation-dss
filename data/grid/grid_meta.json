@@ -1,6 +1,6 @@
 {
-  "model_version": "v012",
-  "created": "2026-12-17T16:12:34",
+  "model_version": "v013",
+  "created": "2026-12-17T16:46:12",
   "cell_m": 250.0,
   "n_cells": 9836,
   "median_tl_m2": 1337.6097393603977,

@@ -39,10 +39,12 @@ REQUIRED = [
     "m2", "fiyat_tl", "tapu_durumu", "kimden", "lat", "lon", "koordinat_kalitesi"
 ]
 
+# Şartname: "Yalnızca modelin ihtiyaç duyduğu değişkenleri yayımlayın". bolge, koordinat_yontemi, koordinat_kalitesi ve
+# kaks_kaynagi yalnızca özel kopyada (data/private/value_points_private.csv) kalır; model/uygulama bunları kullanmaz.
 PUBLIC_COLS = [
-    "point_id", "ilan_tarihi", "mahalle", "bolge", "imar_durumu", "m2", "fiyat_tl",
+    "point_id", "ilan_tarihi", "mahalle", "imar_durumu", "m2", "fiyat_tl",
     "kaks", "gabari", "tapu_durumu", "kimden", "lat", "lon", "x", "y",
-    "koordinat_yontemi", "koordinat_kalitesi", "kaks_kaynagi", "kaks_eksik", "unit_tl_m2"
+    "kaks_eksik", "unit_tl_m2"
 ]
 
 # Shapefile sütun adları <= 10 karakter

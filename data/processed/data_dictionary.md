@@ -44,4 +44,36 @@
 
 Elenen öznitelikler (6): `n_durak_1000` (sabit), `ndvi_500` (|r|>0.97 (ndvi_250)), `viirs_ntl_500` (|r|>0.97 (viirs_ntl_250)), `viirs_ntl_1000` (|r|>0.97 (viirs_ntl_250)), `elev_mean_1000` (|r|>0.97 (elev_pt)), `dist_hastane` (|r|>0.97 (dist_ilce_merkezi))
 
+## value_points.shp sütun adları
+
+Shapefile biçimi sütun adlarını 10 karakterle sınırladığı için `value_points.shp` içinde şu kısaltmalar kullanılır (`value_points.gpkg` tam adları kullanır):
+
+| Tam ad | Shapefile adı |
+|---|---|
+| ilan_tarihi | ilan_trh |
+| imar_durumu | imar |
+| tapu_durumu | tapu |
+| unit_tl_m2 | unit_tlm2 |
+| ndvi_1000 | ndvi_1k |
+| ndbi_1000 | ndbi_1k |
+| mndwi_1000 | mndwi_1k |
+| viirs_ntl_250 | ntl_250 |
+| slope_1000 | slope_1k |
+| builtup_250 | bu_250 |
+| builtup_500 | bu_500 |
+| builtup_1000 | bu_1k |
+| lc_crop_500 | lccrop_500 |
+| lc_bare_500 | lcbare_500 |
+| lc_green_500 | lcgrn_500 |
+| dist_ilce_merkezi | d_merkez |
+| dist_d750 | d_d750 |
+| dist_osb | d_osb |
+| dist_ana_yol | d_ana_yol |
+| dist_durak | d_durak |
+| dist_okul | d_okul |
+| dist_park | d_park |
+| n_okul_1000 | n_okul_1k |
+| n_park_1000 | n_park_1k |
+| kaks_eksik | kaks_eks |
+
 Çalışma alanı görseli: `reports/figures/sentinel2_rgb_kahramankazan.png` — Sentinel-2 True Color (B4-B3-B2) RGB, Google Earth Engine; görüntü tarihi **2026-09-12**. Yalnızca görselleştirme içindir, model özniteliği değildir.

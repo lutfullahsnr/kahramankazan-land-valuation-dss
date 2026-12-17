@@ -26,6 +26,29 @@ DOC = {
 S2_RGB_NOTE = ("Çalışma alanı görseli: `reports/figures/sentinel2_rgb_kahramankazan.png` — Sentinel-2 True Color (B4-B3-B2) RGB, "
                "Google Earth Engine; görüntü tarihi **2026-09-12**. Yalnızca görselleştirme içindir, model özniteliği değildir.")
 
+# Shapefile (<= 10 karakter) kısaltmaları: önce tam eşleşmeler (01_clean_anonymize.py ile aynı), sonra sırayla önek/sonek kuralları
+SHP_EXACT = {"ilan_tarihi": "ilan_trh", "imar_durumu": "imar", "tapu_durumu": "tapu", "unit_tl_m2": "unit_tlm2",
+             "kaks_eksik": "kaks_eks", "dist_ilce_merkezi": "d_merkez", "koordinat_yontemi": "koord_yon",
+             "koordinat_kalitesi": "koord_kal", "kaks_kaynagi": "kaks_kay"}
+SHP_RULES = [("dist_", "d_"), ("viirs_ntl_", "ntl_"), ("builtup_", "bu_"), ("lc_green", "lcgrn"), ("lc_", "lc"), ("_1000", "_1k")]
+
+
+def shp_names(cols):
+    out, used = {}, set()
+    for c in cols:
+        s = SHP_EXACT.get(c)
+        if s is None:
+            s = c
+            for a, b in SHP_RULES:
+                s = s.replace(a, b)
+        s = s[:10]
+        k = 1
+        while s in used:   # kısaltma çakışırsa sonuna sayı ekle
+            s = f"{s[:8]}{k:02d}"; k += 1
+        used.add(s); out[c] = s
+    return out
+
+
 # Sözlükteki "Tarih" sütunu: öznitelik öneki -> rasters_manifest.json katmanı (tarih aralığı manifestten okunur)
 RASTER_OF = {"ndvi_": "ndvi", "ndbi_": "ndbi", "mndwi_": "mndwi", "viirs_ntl_": "viirs_ntl", "slope_": "slope",
              "builtup_": "builtup", "elev_": "dem", "lc_": "landcover"}
@@ -104,8 +127,12 @@ def main(corr_thr, nan_thr):
     pub = [c for c in pts.columns if c not in feat_all and c != "geometry"]
     add = [c for c in cols["numeric"] + ATTR_CAT if c not in pub]
     vp = pts[pub + ["geometry"]].merge(tbl[["point_id"] + add], on="point_id", how="left", validate="1:1")
-    gpd.GeoDataFrame(vp, geometry="geometry", crs=crs).to_file(path("value_points_gpkg"), layer="value_points", driver="GPKG")
-    print(f"value_points.gpkg güncellendi: {len(pub)} ilan sütunu + {len(add)} öznitelik")
+    vp = gpd.GeoDataFrame(vp, geometry="geometry", crs=crs)
+    vp.to_file(path("value_points_gpkg"), layer="value_points", driver="GPKG")
+    # value_points.shp: aynı içerik; Shapefile sütun adları en çok 10 karakter -> kısaltma tablosu sözlüğe yazılır
+    shp_map = shp_names([c for c in vp.columns if c != "geometry"])
+    vp.rename(columns=shp_map).to_file(path("value_points_gpkg").with_suffix(".shp"), driver="ESRI Shapefile", encoding="utf-8")
+    print(f"value_points.gpkg + .shp güncellendi: {len(pub)} ilan sütunu + {len(add)} öznitelik")
     dates = source_dates(pts)
     lines = ["# Veri Sözlüğü", "", "| Sütun | Birim/Tip | Kaynak | Tarih |", "|---|---|---|---|",
              f"| point_id | metin | Proje (anonim kimlik; İlan No/URL yalnızca özel rapor ekinde) | {dates[2]} |",
@@ -115,6 +142,10 @@ def main(corr_thr, nan_thr):
     for c in cols["numeric"] + ATTR_CAT:
         d, s = describe(c); lines.append(f"| {c} | {d} | {s} | {date_of(c, dates)} |")
     lines += ["", f"Elenen öznitelikler ({len(drop)}): " + ", ".join(f"`{k}` ({v})" for k, v in drop.items())]
+    lines += ["", "## value_points.shp sütun adları", "",
+              "Shapefile biçimi sütun adlarını 10 karakterle sınırladığı için `value_points.shp` içinde şu kısaltmalar kullanılır "
+              "(`value_points.gpkg` tam adları kullanır):", "", "| Tam ad | Shapefile adı |", "|---|---|"]
+    lines += [f"| {k} | {v} |" for k, v in shp_map.items() if k != v]
     lines += ["", S2_RGB_NOTE]
     (path("features_table").parent / "data_dictionary.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"{len(tbl)} satır, {len(cols['numeric'])} sayısal + {len(ATTR_CAT)} kategorik öznitelik; elenen: {len(drop)}")

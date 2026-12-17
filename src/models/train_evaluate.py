@@ -137,7 +137,8 @@ def shap_report(model, X, outdir):
         print("SHAP üretilemedi:", type(e).__name__, e)
 
 
-def run(tbl, cols, n_iter=15, n_folds=5, n_blocks=12, seed=42, note=""):
+def run(tbl, cols, n_iter=15, n_folds=5, n_blocks=12, seed=42, note="", only=None):
+    """only: model adları listesi (ör. ["Ridge"]); verilirse yalnızca bu adaylar denenir (uygulamadaki hızlı yeniden eğitim)."""
     num, cat = cols["numeric"], cols["categorical"]
     num = list(dict.fromkeys(num + [c for c in ("x", "y", "lat", "lon") if c in tbl.columns]))
     cat = list(dict.fromkeys(cat + [c for c in ("mahalle",) if c in tbl.columns]))
@@ -146,6 +147,8 @@ def run(tbl, cols, n_iter=15, n_folds=5, n_blocks=12, seed=42, note=""):
     mdir = path("models_dir"); mdir.mkdir(parents=True, exist_ok=True)
     cur = mdir / "current.json"; prev = json.loads(cur.read_text(encoding="utf-8")) if cur.exists() else None
     cands, outer, rows, oof = candidates(seed), GroupKFold(n_splits=n_folds), [], {}
+    if only:
+        cands = {k: v for k, v in cands.items() if k in only} or cands   # bilinmeyen ad verilirse tüm adaylara dön
     for name, (est, grid, scale) in cands.items():
         p = np.full(len(y), np.nan); s = np.full(len(y), np.nan); fr2 = []
         for tr, te in outer.split(X, y, g):
@@ -175,6 +178,7 @@ def run(tbl, cols, n_iter=15, n_folds=5, n_blocks=12, seed=42, note=""):
                "best_cv": comp.iloc[0].to_dict(), "comparison": comp.to_dict("records"), "best_params": rs.best_params_,
                "conformal": {"q80": q80, "q90": q90, "method": "split-conformal; artıklar dış-kat (mekânsal CV) tahminlerinden, ln ölçeği"},
                "previous": prev_info, "dummy_inputs": rasters_are_dummy(), "note": note,
+               "candidates": list(cands),
                "libs": {"sklearn": sklearn.__version__, "pandas": pd.__version__}}
     joblib.dump(model, vdir / "model.joblib")
     (vdir / "feature_list.json").write_text(json.dumps({"numeric": num, "categorical": cat, "all": num + cat}, indent=2, ensure_ascii=False), encoding="utf-8")

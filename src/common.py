@@ -16,6 +16,7 @@ DEFAULTS = {
     "rasters_manifest": "data/raw_layers/rasters/rasters_manifest.json",
     "vectors_gpkg": "data/raw_layers/vectors/osm.gpkg",
     "vectors_manifest": "data/raw_layers/vectors/vectors_manifest.json",
+    "vectors_user_gpkg": "data/raw_layers/vectors/user_layers.gpkg",   # uygulamadan yüklenen öznitelik katmanları (OSM'e eklenir)
     "mahalle_eslestirme": "data/raw_layers/vectors/mahalle_eslestirme.csv",
     "raster_features": "data/processed/raster_features.parquet",
     "features_table": "data/processed/features_table.parquet",

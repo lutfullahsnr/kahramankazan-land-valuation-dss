@@ -180,3 +180,6 @@ cython_debug/
 .cursorindexingignore
 data/private/
 *.xlsx
+# Uygulamadan (p7) yüklenen kullanıcı verisi: yerel denemeler depoya girmesin
+data/raw_layers/vectors/user_layers.gpkg
+data/processed/features_table_user.parquet

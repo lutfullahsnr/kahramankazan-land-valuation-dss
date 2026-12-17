@@ -29,15 +29,52 @@ def mahalle_name_map(osm_names):
     return m
 
 
+# Uygulamadan (p7) nokta olarak eklenebilen öznitelik katmanları -> etkiledikleri öznitelikler DIST/COUNT'tan gelir
+USER_LAYERS = {"park": "Park / yeşil alan", "okul": "Okul", "durak": "Toplu taşıma durağı / metro istasyonu", "hastane": "Hastane"}
+
+
+def read_user_layers():
+    """data/raw_layers/vectors/user_layers.gpkg -> {katman: GeoDataFrame (proje CRS)}; dosya yoksa boş."""
+    p = path("vectors_user_gpkg")
+    if not p.exists():
+        return {}
+    crs = cfg()["crs_proj"]
+    return {n: gpd.read_file(p, layer=n).to_crs(crs) for n in gpd.list_layers(p)["name"] if n in USER_LAYERS}
+
+
+def add_user_features(layer, gdf):
+    """Doğrulanmış noktaları kullanıcı katmanına ekler (OSM dosyasına dokunmaz). Toplam kullanıcı nokta sayısını döndürür."""
+    if layer not in USER_LAYERS:
+        raise ValueError(f"Desteklenmeyen katman: {layer}")
+    crs = cfg()["crs_proj"]
+    new = gpd.GeoDataFrame({"name": gdf["name"].astype(str).values if "name" in gdf else [""] * len(gdf), "kaynak": "kullanici"},
+                           geometry=gdf.geometry.to_crs(crs).values, crs=crs)
+    old = read_user_layers().get(layer)
+    out = new if old is None else gpd.GeoDataFrame(pd.concat([old[["name", "kaynak", "geometry"]], new], ignore_index=True), crs=crs)
+    p = path("vectors_user_gpkg", mkdir=True)
+    out.to_file(p, layer=layer, driver="GPKG")   # yalnızca bu katman yeniden yazılır, diğerleri korunur
+    return len(out)
+
+
+def reset_user_layers():
+    p = path("vectors_user_gpkg")
+    if p.exists():
+        p.unlink()
+
+
 class VectorStack:
     def __init__(self, gpkg=None):
         gpkg = gpkg or path("vectors_gpkg"); crs = cfg()["crs_proj"]
         names = set(gpd.list_layers(gpkg)["name"]); self.g, self.tree = {}, {}
+        user = read_user_layers() if gpkg == path("vectors_gpkg") else {}
         for n in set(DIST) | {"mahalle_siniri", "ilce_siniri"}:
             if n in names:
                 self.g[n] = gpd.read_file(gpkg, layer=n).to_crs(crs)
-                if n in DIST:
-                    self.tree[n] = STRtree(self.g[n].geometry.values)
+            if n in user:   # OSM katmanı + uygulamadan eklenen noktalar
+                self.g[n] = (user[n][["geometry"]] if n not in self.g else
+                             gpd.GeoDataFrame(pd.concat([self.g[n][["geometry"]], user[n][["geometry"]]], ignore_index=True), crs=crs))
+            if n in DIST and n in self.g:
+                self.tree[n] = STRtree(self.g[n].geometry.values)
         if "mahalle_siniri" in self.g:   # poligon adlarını eğitimdeki ilan mahalle adlarıyla aynı yazıma getir
             mg = self.g["mahalle_siniri"]
             mg["name"] = mg["name"].map(mahalle_name_map(mg["name"].dropna().unique())).fillna("")
