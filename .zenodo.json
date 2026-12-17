@@ -1,0 +1,19 @@
+{
+  "title": "Karar Destek için CBS ve Makine Öğrenmesi Tabanlı Arsa Değerleme Sistemi (Ankara / Kahramankazan)",
+  "upload_type": "software",
+  "description": "<p>Kahramankazan ilçesinde arazi birim değerini (TL/m²) tahmin eden, CBS ve makine öğrenmesi tabanlı web karar destek sistemi.</p><p>BSM419 Coğrafi Bilgi Sistemleri, Karabük Üniversitesi</p><p><strong>Danışman: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab</strong></p><p>Sonuçlar yalnızca yol göstericidir; lisanslı bir değerleme uzmanının resmî ekspertizi değildir. Kaynak kod MIT ile lisanslıdır; OpenStreetMap kaynaklı veriler ODbL koşullarına tabidir.</p>",
+  "creators": [
+    {"name": "Öztürk, Arif", "affiliation": "Karabük Üniversitesi"},
+    {"name": "Şener, Lütfullah", "affiliation": "Karabük Üniversitesi"},
+    {"name": "Usta, Sıla", "affiliation": "Karabük Üniversitesi"}
+  ],
+  "contributors": [
+    {"name": "Abujayyab, Sohaib K. M.", "affiliation": "Karabük Üniversitesi", "type": "Supervisor"}
+  ],
+  "access_right": "open",
+  "license": "MIT",
+  "keywords": ["coğrafi bilgi sistemleri", "arsa değerleme", "makine öğrenmesi", "karar destek sistemi", "Kahramankazan"],
+  "related_identifiers": [
+    {"identifier": "https://kahramankazan-land-valuation-dss.streamlit.app/", "relation": "isSupplementTo", "scheme": "url"}
+  ]
+}

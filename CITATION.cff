@@ -1,0 +1,27 @@
+cff-version: 1.2.0
+message: "Bu yazılımı kullanırsanız lütfen aşağıdaki bilgilerle kaynak gösterin."
+type: software
+title: "Karar Destek için CBS ve Makine Öğrenmesi Tabanlı Arsa Değerleme Sistemi (Ankara / Kahramankazan)"
+abstract: >-
+  Kahramankazan ilçesinde arazi birim değerini (TL/m²) tahmin eden, CBS ve makine öğrenmesi
+  tabanlı web karar destek sistemi. BSM419 Coğrafi Bilgi Sistemleri dersi final projesi,
+  Karabük Üniversitesi. Danışman: Dr. Öğr. Üyesi Sohaib K. M. Abujayyab.
+authors:
+  - given-names: "Arif"
+    family-names: "Öztürk"
+    affiliation: "Karabük Üniversitesi"
+  - given-names: "Lütfullah"
+    family-names: "Şener"
+    affiliation: "Karabük Üniversitesi"
+  - given-names: "Sıla"
+    family-names: "Usta"
+    affiliation: "Karabük Üniversitesi"
+repository-code: "https://github.com/lutfullahsnr/kahramankazan-land-valuation-dss"
+url: "https://kahramankazan-land-valuation-dss.streamlit.app/"
+license: MIT
+keywords:
+  - "coğrafi bilgi sistemleri"
+  - "arsa değerleme"
+  - "makine öğrenmesi"
+  - "karar destek sistemi"
+  - "Kahramankazan"
