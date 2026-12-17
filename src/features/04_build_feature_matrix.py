@@ -137,7 +137,11 @@ def main(corr_thr, nan_thr):
     dates = source_dates(pts)
     lines = ["# Veri Sözlüğü", "", "| Sütun | Birim/Tip | Kaynak | Tarih |", "|---|---|---|---|",
              f"| point_id | metin | Proje (anonim kimlik; İlan No/URL yalnızca özel rapor ekinde) | {dates[2]} |",
-             f"| latitude, longitude | derece (EPSG:4326) | İlan konumu (elle) | {dates[2]} |",
+             f"| ilan_tarihi | tarih (YYYY-AA-GG); yalnızca value_points | İlan | {dates[2]} |",
+             f"| mahalle | Mahalle adı (kategorik); model özniteliği ve mekânsal CV blok birimi | İlan | {dates[2]} |",
+             f"| m2 | Parsel alanı (m²); yalnızca value_points (modelde m2_log) | İlan | {dates[2]} |",
+             f"| fiyat_tl | İstenen toplam fiyat (TL); yalnızca value_points | İlan | {dates[2]} |",
+             f"| latitude, longitude (value_points: lat, lon) | derece (EPSG:4326) | İlan konumu (elle) | {dates[2]} |",
              "| x, y | m (EPSG:32636) | latitude/longitude'dan türetildi | - |",
              f"| unit_tl_m2 | TL/m² (hedef) | fiyat_tl / m2 | {dates[2]} |"]
     for c in cols["numeric"] + ATTR_CAT:

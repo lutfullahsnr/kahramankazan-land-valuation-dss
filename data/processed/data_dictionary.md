@@ -3,7 +3,11 @@
 | Sütun | Birim/Tip | Kaynak | Tarih |
 |---|---|---|---|
 | point_id | metin | Proje (anonim kimlik; İlan No/URL yalnızca özel rapor ekinde) | ilan tarihleri 2026-11-05 .. 2026-12-17 |
-| latitude, longitude | derece (EPSG:4326) | İlan konumu (elle) | ilan tarihleri 2026-11-05 .. 2026-12-17 |
+| ilan_tarihi | tarih (YYYY-AA-GG); yalnızca value_points | İlan | ilan tarihleri 2026-11-05 .. 2026-12-17 |
+| mahalle | Mahalle adı (kategorik); model özniteliği ve mekânsal CV blok birimi | İlan | ilan tarihleri 2026-11-05 .. 2026-12-17 |
+| m2 | Parsel alanı (m²); yalnızca value_points (modelde m2_log) | İlan | ilan tarihleri 2026-11-05 .. 2026-12-17 |
+| fiyat_tl | İstenen toplam fiyat (TL); yalnızca value_points | İlan | ilan tarihleri 2026-11-05 .. 2026-12-17 |
+| latitude, longitude (value_points: lat, lon) | derece (EPSG:4326) | İlan konumu (elle) | ilan tarihleri 2026-11-05 .. 2026-12-17 |
 | x, y | m (EPSG:32636) | latitude/longitude'dan türetildi | - |
 | unit_tl_m2 | TL/m² (hedef) | fiyat_tl / m2 | ilan tarihleri 2026-11-05 .. 2026-12-17 |
 | ndvi_250 | NDVI, r m buffer ortalaması | Sentinel-2 SR, GEE, 10 m->30 m | 2026-06-04..2026-10-22 (53 sahne, bulut<%30, SCL maskeli median) |
