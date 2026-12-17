@@ -1,7 +1,7 @@
 title: "Karar Destek için CBS ve Makine Öğrenmesi Tabanlı Arsa Değerleme Sistemi (Ankara / Kahramankazan)"
-course: "CME434 Coğrafi Bilgi Sistemleri, Karabük Üniversitesi"
+course: "BSM419 Coğrafi Bilgi Sistemleri, Karabük Üniversitesi"
 members: ["Sıla USTA 2210205068", "Arif ÖZTÜRK 2210205043", "Lütfullah ŞENER 2210205022"]
 advisor: "Dr. Öğr. Üyesi Sohaib K. M. Abujayyab"
-repo_url: ""
+repo_url: "https://github.com/lutfullahsnr/kahramankazan-land-valuation-dss"
 doi: ""
 app_url: "https://kahramankazan-land-valuation-dss.streamlit.app/"
