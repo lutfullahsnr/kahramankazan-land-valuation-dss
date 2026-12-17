@@ -198,8 +198,14 @@ TL/m² ölçeğindeki R² değerlerine göre karşılaştırılmaktadır.
 
 ### 7.1. Model Performans Sonuçları
 
-v013 model sürümünde gerçekleştirilen karşılaştırma sonucunda
-en yüksek R² değerini Ridge Regression modeli elde etmiştir.
+Altı farklı regresyon modelinin karşılaştırılması sonucunda
+TL/m² ölçeğinde en yüksek R² değerini Ridge Regression
+modeli elde etmiştir.
+
+Bu bölümde sunulan performans sonuçları, proje deposunda
+kayıtlı `v013` model sürümüne aittir. Uygulama üzerinden
+yeniden eğitim gerçekleştirilebildiği için canlı sistemdeki
+model sürümü ve performans değerleri farklılık gösterebilir.
 
 | Performans Metriği | Sonuç |
 |---|---:|
