@@ -1,4 +1,5 @@
-"""Üye B | K1 + K2b + K3 -> features_table.parquet, feature_columns.json, regression_dataset.csv, data_dictionary.md"""
+"""Üye B | K1 + K2b + K3 -> features_table.parquet, feature_columns.json, regression_dataset.csv, data_dictionary.md
+ve öznitelik eklenmiş value_points.gpkg (01_clean_anonymize.py tekrar çalışırsa bu betik de yeniden çalıştırılmalı)."""
 import argparse, json, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -22,11 +23,46 @@ DOC = {
 }
 
 
-def describe(c):
-    for k in sorted(DOC, key=len, reverse=True):
+S2_RGB_NOTE = ("Çalışma alanı görseli: `reports/figures/sentinel2_rgb_kahramankazan.png` — Sentinel-2 True Color (B4-B3-B2) RGB, "
+               "Google Earth Engine; görüntü tarihi **2026-09-12**. Yalnızca görselleştirme içindir, model özniteliği değildir.")
+
+# Sözlükteki "Tarih" sütunu: öznitelik öneki -> rasters_manifest.json katmanı (tarih aralığı manifestten okunur)
+RASTER_OF = {"ndvi_": "ndvi", "ndbi_": "ndbi", "mndwi_": "mndwi", "viirs_ntl_": "viirs_ntl", "slope_": "slope",
+             "builtup_": "builtup", "elev_": "dem", "lc_": "landcover"}
+
+
+def _match(c, keys):
+    for k in sorted(keys, key=len, reverse=True):
         if c == k or (k.endswith("_") and c.startswith(k)):
-            return DOC[k]
-    return ("", "")
+            return k
+    return None
+
+
+def describe(c):
+    k = _match(c, DOC)
+    return DOC[k] if k else ("", "")
+
+
+def source_dates(pts):
+    """Tarih bilgileri: raster katmanları ve OSM indirme tarihi manifestlerden, ilan tarihleri value_points'ten."""
+    ras, vec = {}, ""
+    if path("rasters_manifest").exists():
+        ras = {n: v.get("date_range", "") for n, v in json.loads(path("rasters_manifest").read_text(encoding="utf-8")).get("layers", {}).items()}
+    if path("vectors_manifest").exists():
+        vec = json.loads(path("vectors_manifest").read_text(encoding="utf-8")).get("downloaded", "")
+    d = pd.to_datetime(pts["ilan_tarihi"], errors="coerce") if "ilan_tarihi" in pts else pd.Series(dtype="datetime64[ns]")
+    ilan = f"ilan tarihleri {d.min():%Y-%m-%d} .. {d.max():%Y-%m-%d}" if d.notna().any() else ""
+    return ras, (f"OSM indirme {vec}" if vec else ""), ilan
+
+
+def date_of(c, dates):
+    ras, vec, ilan = dates
+    k = _match(c, RASTER_OF)
+    if k:
+        return ras.get(RASTER_OF[k], "")
+    if c.startswith(("dist_", "n_")):
+        return vec
+    return ilan
 
 
 def main(corr_thr, nan_thr):
@@ -59,14 +95,27 @@ def main(corr_thr, nan_thr):
     assert diff < 1e-3, "raster_features.parquet ile canlı hesap uyuşmuyor (A'nın rasterlarını/buffer'larını kontrol edin)"
     tbl.to_parquet(path("features_table", mkdir=True), index=False)
     path("feature_columns").write_text(json.dumps(cols, indent=2, ensure_ascii=False), encoding="utf-8")
-    tbl[["point_id", "lat", "lon", "x", "y", "unit_tl_m2"] + cols["numeric"] + ATTR_CAT].to_csv(
-        path("features_table").parent / "regression_dataset.csv", index=False)
-    lines = ["# Veri Sözlüğü", "", "| Sütun | Birim/Tip | Kaynak |", "|---|---|---|",
-             "| point_id | metin | Proje (anonim kimlik) |", "| lat, lon | derece (EPSG:4326) | İlan konumu (elle) |",
-             "| x, y | m (EPSG:32636) | lat/lon'dan türetildi |", "| unit_tl_m2 | TL/m² (hedef) | fiyat_tl / m2 |"]
+    # Şartname adlandırması: latitude/longitude. point_id = anonim ilan kimliği (İlan No yalnızca özel rapor ekinde).
+    tbl[["point_id", "lat", "lon", "x", "y", "unit_tl_m2"] + cols["numeric"] + ATTR_CAT].rename(
+        columns={"lat": "latitude", "lon": "longitude"}).to_csv(path("features_table").parent / "regression_dataset.csv", index=False)
+    # value_points.gpkg: kamuya açık ilan sütunları + tüm model öznitelikleri (şartname: "tüm öznitelikleri içeren noktalar").
+    # Önceki çalıştırmadan kalan öznitelik sütunları atılıp yeniden yazılır (betik tekrar çalıştırılabilir).
+    feat_all = set(cand) | set(ATTR_NUM)
+    pub = [c for c in pts.columns if c not in feat_all and c != "geometry"]
+    add = [c for c in cols["numeric"] + ATTR_CAT if c not in pub]
+    vp = pts[pub + ["geometry"]].merge(tbl[["point_id"] + add], on="point_id", how="left", validate="1:1")
+    gpd.GeoDataFrame(vp, geometry="geometry", crs=crs).to_file(path("value_points_gpkg"), layer="value_points", driver="GPKG")
+    print(f"value_points.gpkg güncellendi: {len(pub)} ilan sütunu + {len(add)} öznitelik")
+    dates = source_dates(pts)
+    lines = ["# Veri Sözlüğü", "", "| Sütun | Birim/Tip | Kaynak | Tarih |", "|---|---|---|---|",
+             f"| point_id | metin | Proje (anonim kimlik; İlan No/URL yalnızca özel rapor ekinde) | {dates[2]} |",
+             f"| latitude, longitude | derece (EPSG:4326) | İlan konumu (elle) | {dates[2]} |",
+             "| x, y | m (EPSG:32636) | latitude/longitude'dan türetildi | - |",
+             f"| unit_tl_m2 | TL/m² (hedef) | fiyat_tl / m2 | {dates[2]} |"]
     for c in cols["numeric"] + ATTR_CAT:
-        d, s = describe(c); lines.append(f"| {c} | {d} | {s} |")
+        d, s = describe(c); lines.append(f"| {c} | {d} | {s} | {date_of(c, dates)} |")
     lines += ["", f"Elenen öznitelikler ({len(drop)}): " + ", ".join(f"`{k}` ({v})" for k, v in drop.items())]
+    lines += ["", S2_RGB_NOTE]
     (path("features_table").parent / "data_dictionary.md").write_text("\n".join(lines), encoding="utf-8")
     print(f"{len(tbl)} satır, {len(cols['numeric'])} sayısal + {len(ATTR_CAT)} kategorik öznitelik; elenen: {len(drop)}")
     if rasters_are_dummy(): print("UYARI: SAHTE raster girdileri!")

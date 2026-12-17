@@ -24,8 +24,9 @@ if (d / "by_imar_cv.csv").exists():
         pd.read_csv(d / "by_imar_cv.csv").rename(columns={
             "imar_durumu": "İmar Durumu", "medyan_tl_m2": "Medyan TL/m²",
             "r2_tl": "R² (TL/m²)", "rmse_tl": "RMSE (TL/m²)",
-            "mae_tl": "MAE (TL/m²)", "r2_log": "R² (log)",
-        }),
+            "mae_tl": "MAE (TL/m²)", "r2_log": "R² (log)", "mdape": "Medyan % hata",
+            "medyan_tahmin_gercek": "Medyan tahmin/gerçek", "kapsama80": "%80 aralık kapsama",
+        }).round(3),
         use_container_width=True,
         hide_index=True,
     )

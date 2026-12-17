@@ -1,4 +1,5 @@
 """Üye B | Vektör katmanlarından mesafe ve yoğunluk öznitelikleri (+ What-If için sanal nokta desteği)."""
+import re
 import geopandas as gpd, numpy as np, pandas as pd, shapely
 from shapely import STRtree
 from src.common import cfg, path
@@ -7,6 +8,25 @@ DIST = {"ilce_merkezi": "dist_ilce_merkezi", "d750": "dist_d750", "osb": "dist_o
         "durak": "dist_durak", "okul": "dist_okul", "hastane": "dist_hastane", "park": "dist_park"}
 COUNT = {"durak": ("n_durak_1000", 1000), "okul": ("n_okul_1000", 1000), "park": ("n_park_1000", 1000)}
 SCEN = {"metro": "durak", "park": "park"}   # What-If: eklenen nokta türü -> katman
+MATCH_MIN = 0.85   # mahalle_eslestirme.csv'de bundan düşük skorlu satırlar bulanık/yanlış eşleşmedir (ör. Aydın -> Kayı)
+
+
+def strip_mahalle(name):
+    """'Fatih Mahallesi' -> 'Fatih' (OSM'deki 'Maallesi' gibi yazım hatalarını da ayıklar)."""
+    return re.sub(r"\s+Ma\w*lles[iı]$", "", str(name).strip(), flags=re.IGNORECASE)
+
+
+def mahalle_name_map(osm_names):
+    """OSM poligon adı -> ilan verisindeki (eğitimdeki) mahalle adı.
+    Önce mahalle_eslestirme.csv'nin güvenilir satırları (skor >= MATCH_MIN; aynı OSM adına birden çok
+    ilan adı eşleşmişse en yüksek skorlu olan), yoksa ' Mahallesi' eki ayıklanmış ad."""
+    m = {n: strip_mahalle(n) for n in osm_names}
+    p = path("mahalle_eslestirme")
+    if p.exists():
+        t = pd.read_csv(p, encoding="utf-8-sig").dropna(subset=["ilan_mahalle", "osm_mahalle"])
+        t = t[t["skor"] >= MATCH_MIN].sort_values("skor", ascending=False).drop_duplicates("osm_mahalle")
+        m.update({o: i for o, i in zip(t["osm_mahalle"], t["ilan_mahalle"]) if o in m})
+    return m
 
 
 class VectorStack:
@@ -18,6 +38,9 @@ class VectorStack:
                 self.g[n] = gpd.read_file(gpkg, layer=n).to_crs(crs)
                 if n in DIST:
                     self.tree[n] = STRtree(self.g[n].geometry.values)
+        if "mahalle_siniri" in self.g:   # poligon adlarını eğitimdeki ilan mahalle adlarıyla aynı yazıma getir
+            mg = self.g["mahalle_siniri"]
+            mg["name"] = mg["name"].map(mahalle_name_map(mg["name"].dropna().unique())).fillna("")
 
     def _dist(self, n, pts):
         if n not in self.tree:

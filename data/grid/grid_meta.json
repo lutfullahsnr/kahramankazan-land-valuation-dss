@@ -1,13 +1,13 @@
 {
-  "model_version": "v011",
-  "created": "2026-12-07T16:22:15",
+  "model_version": "v012",
+  "created": "2026-12-17T16:12:34",
   "cell_m": 250.0,
   "n_cells": 9836,
-  "median_tl_m2": 1345.2598265161018,
-  "smear_factor": 1.1632495406400756,
+  "median_tl_m2": 1337.6097393603977,
+  "smear_factor": 1.162910070748276,
   "scenario": {
     "imar_durumu": "Tarla",
-    "m2": 4413.0,
+    "m2": 4318.5,
     "kaks": 0.0,
     "gabari": 0.0,
     "tapu_durumu": "Müstakil",

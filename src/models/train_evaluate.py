@@ -1,5 +1,5 @@
 """Üye B | Nested mekânsal-blok CV (mahalle blokları) + hiperparametre ayarı + SHAP + Conformal (%80/%90).
-Çıktı: models/vNNN/{model.joblib, feature_list.json, metrics.json, comparison.csv, oof_predictions.csv, shap_*} ve models/current.json"""
+Çıktı: models/vNNN/{model.joblib, feature_list.json, metrics.json, comparison.csv, oof_predictions.csv, by_imar_cv.csv, shap_*} ve models/current.json"""
 import argparse, datetime as dt, json, sys, warnings
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -100,6 +100,22 @@ def conformal_q(res, alpha):
     return float(np.sort(np.abs(res))[k - 1])
 
 
+def by_imar(oof_df, pl, q80):
+    """İmar durumuna göre dış-kat (mekânsal CV) performans kırılımı. pl: smearing'siz ln tahmin (conformal ile aynı ölçek)."""
+    rows = []
+    for k, g in oof_df.assign(_pl=pl).groupby("imar_durumu"):
+        yy, pp, yl = g["unit_tl_m2"].values, g["pred_tl_m2"].values, np.log(g["unit_tl_m2"].values)
+        two = len(g) >= 2   # R² en az 2 gözlem ister
+        rows.append({"imar_durumu": k, "n": len(g), "medyan_tl_m2": float(np.median(yy)),
+                     "r2_tl": float(r2_score(yy, pp)) if two else np.nan,
+                     "rmse_tl": float(np.sqrt(mean_squared_error(yy, pp))), "mae_tl": float(mean_absolute_error(yy, pp)),
+                     "mdape": float(np.median(np.abs(pp - yy) / yy) * 100),
+                     "r2_log": float(r2_score(yl, g["_pl"].values)) if two else np.nan,
+                     "medyan_tahmin_gercek": float(np.median(pp / yy)),
+                     "kapsama80": float(np.mean(np.abs(yl - g["_pl"].values) <= q80))})
+    return pd.DataFrame(rows).sort_values("n", ascending=False)
+
+
 def shap_report(model, X, outdir):
     try:
         import matplotlib; matplotlib.use("Agg")
@@ -164,8 +180,11 @@ def run(tbl, cols, n_iter=15, n_folds=5, n_blocks=12, seed=42, note=""):
     (vdir / "feature_list.json").write_text(json.dumps({"numeric": num, "categorical": cat, "all": num + cat}, indent=2, ensure_ascii=False), encoding="utf-8")
     (vdir / "metrics.json").write_text(json.dumps(metrics, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
     comp.to_csv(vdir / "comparison.csv", index=False)
-    pd.DataFrame({"point_id": tbl["point_id"], "mahalle": tbl["mahalle"], "unit_tl_m2": np.exp(y),
-                  "pred_tl_m2": np.exp(oof[best][0]) * oof[best][1]}).to_csv(vdir / "oof_predictions.csv", index=False)
+    oof_df = pd.DataFrame({"point_id": tbl["point_id"], "mahalle": tbl["mahalle"],
+                           "imar_durumu": tbl["imar_durumu"] if "imar_durumu" in tbl else "",
+                           "unit_tl_m2": np.exp(y), "pred_tl_m2": np.exp(oof[best][0]) * oof[best][1]})
+    oof_df.to_csv(vdir / "oof_predictions.csv", index=False)
+    by_imar(oof_df, oof[best][0], q80).to_csv(vdir / "by_imar_cv.csv", index=False)
     shap_report(model, X, vdir)
     cur.write_text(json.dumps({"version": ver, "created": metrics["created"]}), encoding="utf-8")
     print(f"\nEn iyi: {best} | {ver} kaydedildi | smearing={smear:.3f} | conformal q80={q80:.3f}, q90={q90:.3f} (ln)")

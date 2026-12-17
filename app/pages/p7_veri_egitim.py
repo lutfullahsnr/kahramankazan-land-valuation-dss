@@ -45,11 +45,15 @@ if st.button("Modeli güncelle ve yeniden eğit", type="primary"):
         F = compute_features(df[["x", "y"]].values, df)
         stamp = dt.datetime.now().strftime("%Y%m%d%H%M")
         new = pd.concat([pd.DataFrame({"point_id": [f"U{stamp}_{i}" for i in range(len(df))], "mahalle": mahalle_of(df[["x", "y"]].values),
-                                       "x": df.x.values, "y": df.y.values, "unit_tl_m2": (df.fiyat_tl / df.m2).values}), F[num + cat]], axis=1)
+                                       "x": df.x.values, "y": df.y.values, "lat": df.lat.values, "lon": df.lon.values,
+                                       "unit_tl_m2": (df.fiyat_tl / df.m2).values}), F[num + cat]], axis=1)
         src = path("features_table_user") if path("features_table_user").exists() else path("features_table")
-        base = pd.read_parquet(src); keep = ["point_id", "mahalle", "x", "y", "unit_tl_m2"] + num + cat
+        base = pd.read_parquet(src)
+        if not {"lat", "lon"} <= set(base.columns):   # eski sürümle (lat/lon'suz) kaydedilmiş kullanıcı tablosu
+            base["lon"], base["lat"] = data.TO_LL.transform(base.x.values, base.y.values)
+        keep = ["point_id", "mahalle", "x", "y", "lat", "lon", "unit_tl_m2"] + num + cat
         tbl = pd.concat([base[keep], new[keep]], ignore_index=True)
-        met = train_evaluate.run(tbl, cols, n_iter=6, note=f"kullanıcı verisi: +{len(new)} satır")
+        met = train_evaluate.run(tbl, cols, n_iter=15, note=f"kullanıcı verisi: +{len(new)} satır")   # CLI varsayılanıyla aynı
         tbl.to_parquet(path("features_table_user"), index=False)
         predict_grid.run()
         st.cache_data.clear(); st.cache_resource.clear()
