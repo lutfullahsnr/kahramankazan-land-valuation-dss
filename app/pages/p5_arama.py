@@ -13,7 +13,10 @@ with st.sidebar:
 f = ev[(ev.fiyat_tl <= bud) & ev.m2.between(*m2r) & ev.imar_durumu.isin(imar) & ev.sinif.isin(sin)].sort_values("oran")
 st.write(f"**{len(f)}** ilan listeleniyor (en uygun değerli olanlar üstte: istenen/tahmin oranı en düşük).")
 if len(f):
-    m = folium.Map(location=[f.lat.median(), f.lon.median()], zoom_start=10, tiles=None)
+    m = folium.Map(location=[f.lat.median(), f.lon.median()], zoom_start=10, tiles="OpenStreetMap")
+    bl = data.boundary_ll()
+    if bl is not None:
+        folium.GeoJson(bl.to_json(), style_function=lambda _: {"fill": False, "color": "#333", "weight": 2}).add_to(m)
     col = {"Ucuz": "green", "Makul": "blue", "Pahalı": "red"}
     for r in f.itertuples():
         folium.CircleMarker([r.lat, r.lon], radius=5, color=col[r.sinif], fill=True, fill_opacity=.8,
