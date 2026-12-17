@@ -13,7 +13,8 @@ with st.sidebar:
 f = ev[(ev.fiyat_tl <= bud) & ev.m2.between(*m2r) & ev.imar_durumu.isin(imar) & ev.sinif.isin(sin)].sort_values("oran")
 st.write(f"**{len(f)}** ilan listeleniyor (en uygun değerli olanlar üstte: istenen/tahmin oranı en düşük).")
 if len(f):
-    m = folium.Map(location=[f.lat.median(), f.lon.median()], zoom_start=10, tiles="OpenStreetMap")
+    online = st.checkbox("Çevrimiçi altlık harita (isteğe bağlı)", False, key="p5_online")
+    m = folium.Map(location=[f.lat.median(), f.lon.median()], zoom_start=10, tiles="OpenStreetMap" if online else None)
     bl = data.boundary_ll()
     if bl is not None:
         folium.GeoJson(bl.to_json(), style_function=lambda _: {"fill": False, "color": "#333", "weight": 2}).add_to(m)
