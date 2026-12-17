@@ -27,7 +27,8 @@ if kind.startswith("Emsal"):
     st.caption("Not: KAKS etkisi modelin ilan verisinden öğrendiği ilişkidir; yasal imar değişikliği anlamına gelmez.")
 else:
     ek = "metro" if "metro" in kind else "park"; R = st.slider("Etki yarıçapı (m)", 500, 3000, 1500, 250)
-    m = folium.Map(location=[pts.lat.median(), pts.lon.median()], zoom_start=11, tiles="OpenStreetMap")
+    online = st.checkbox("Çevrimiçi altlık harita (isteğe bağlı)", False, key="p6_online")
+    m = folium.Map(location=[pts.lat.median(), pts.lon.median()], zoom_start=11, tiles="OpenStreetMap" if online else None)
     bl = data.boundary_ll()
     if bl is not None:
         gj = folium.GeoJson(bl.to_json(), style_function=lambda _: {"fill": False, "color": "#333"}).add_to(m)
@@ -47,7 +48,7 @@ else:
     cells["degisim"] = 100 * (cells.p1 / cells.p0 - 1)
     c = st.columns(3); c[0].metric("Etkilenen hücre", n); c[1].metric("Ortalama değişim", f"%{cells.degisim.mean():+.2f}"); c[2].metric("En yüksek", f"%{cells.degisim.max():+.2f}")
     vmax = max(abs(cells.degisim).max(), 0.1); cm = bcm.LinearColormap(["#2c7bb6", "#ffffbf", "#d7191c"], vmin=-vmax, vmax=vmax, caption="Tahmin değişimi (%)")
-    m2 = folium.Map(location=list(loc), zoom_start=13, tiles="OpenStreetMap"); cm.add_to(m2)
+    m2 = folium.Map(location=list(loc), zoom_start=13, tiles="OpenStreetMap" if online else None); cm.add_to(m2)
     if bl is not None:
         folium.GeoJson(bl.to_json(), style_function=lambda _: {"fill": False, "color": "#333", "weight": 1.5}).add_to(m2)
     folium.Marker(list(loc), tooltip=f"Yeni {ek}").add_to(m2)
