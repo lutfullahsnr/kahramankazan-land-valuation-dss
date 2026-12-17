@@ -109,3 +109,7 @@ Eğitim betiği `models/` altında yeni bir sürüm oluşturur ve onu etkinleşt
 Depoda satıcı adı, telefon numarası, ilan numarası veya ilan bağlantısı yayımlanmaz; her ilan anonim bir `point_id` ile temsil edilir. Fiyatlar istenen fiyatlardır, gerçekleşen satış fiyatı değildir.
 
 Yol, tesis ve sınır verileri: © OpenStreetMap katkıcıları, [ODbL](https://www.openstreetmap.org/copyright).
+
+## Lisans
+
+Kaynak kod [MIT Lisansı](LICENSE) ile yayımlanmıştır. Üçüncü taraf veriler bu lisansın kapsamında değildir ve kendi koşullarına tabidir; OpenStreetMap kaynaklı veriler ODbL ile lisanslıdır.
