@@ -1,4 +1,3 @@
-Plaintext
 earthengine-api
 osmnx
 requests

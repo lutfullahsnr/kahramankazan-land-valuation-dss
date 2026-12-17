@@ -3,11 +3,11 @@
 # ÖNEMLİ: models/vNNN/model.joblib scikit-learn 1.9.1 ile pickle'landı; farklı sklearn sürümü modeli yükleyemeyebilir
 # ve uygulama sessizce DEMO moduna düşer. Aşağıdaki sabit sürümleri değiştirirseniz modeli yeniden eğitin.
 
-# --- Uygulama arayüzü (yerel .venv'de kurulu değildi; sürüm alt sınırı korunuyor) ---
-streamlit>=1.36
-streamlit-folium>=0.20
-folium>=0.17
-branca
+# --- Uygulama arayüzü (Python 3.14'te 7 sayfa ile test edilen sürümler) ---
+streamlit==1.68.0
+streamlit-folium==0.28.1
+folium==1.0.0
+branca==0.8.2
 
 # --- CBS (.venv sürümleri) ---
 geopandas==1.2.1
