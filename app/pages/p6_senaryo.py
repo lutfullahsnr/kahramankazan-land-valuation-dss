@@ -27,9 +27,11 @@ if kind.startswith("Emsal"):
     st.caption("Not: KAKS etkisi modelin ilan verisinden öğrendiği ilişkidir; yasal imar değişikliği anlamına gelmez.")
 else:
     ek = "metro" if "metro" in kind else "park"; R = st.slider("Etki yarıçapı (m)", 500, 3000, 1500, 250)
-    m = folium.Map(location=[pts.lat.median(), pts.lon.median()], zoom_start=11, tiles=None)
+    m = folium.Map(location=[pts.lat.median(), pts.lon.median()], zoom_start=11, tiles="CartoDB positron")
     bl = data.boundary_ll()
-    if bl is not None: folium.GeoJson(bl.to_json(), style_function=lambda _: {"fill": False, "color": "#333"}).add_to(m)
+    if bl is not None:
+        gj = folium.GeoJson(bl.to_json(), style_function=lambda _: {"fill": False, "color": "#333"}).add_to(m)
+        m.fit_bounds(gj.get_bounds())   # ilçe kuzeyden kesilmesin
     out = st_folium(m, height=380, use_container_width=True, returned_objects=["last_clicked"], key="m6")
     if out and out.get("last_clicked"): st.session_state["loc6"] = (out["last_clicked"]["lat"], out["last_clicked"]["lng"])
     loc = st.session_state.get("loc6")
@@ -45,7 +47,9 @@ else:
     cells["degisim"] = 100 * (cells.p1 / cells.p0 - 1)
     c = st.columns(3); c[0].metric("Etkilenen hücre", n); c[1].metric("Ortalama değişim", f"%{cells.degisim.mean():+.2f}"); c[2].metric("En yüksek", f"%{cells.degisim.max():+.2f}")
     vmax = max(abs(cells.degisim).max(), 0.1); cm = bcm.LinearColormap(["#2c7bb6", "#ffffbf", "#d7191c"], vmin=-vmax, vmax=vmax, caption="Tahmin değişimi (%)")
-    m2 = folium.Map(location=list(loc), zoom_start=13, tiles=None); cm.add_to(m2)
+    m2 = folium.Map(location=list(loc), zoom_start=13, tiles="CartoDB positron"); cm.add_to(m2)
+    if bl is not None:
+        folium.GeoJson(bl.to_json(), style_function=lambda _: {"fill": False, "color": "#333", "weight": 1.5}).add_to(m2)
     folium.Marker(list(loc), tooltip=f"Yeni {ek}").add_to(m2)
     for r in cells.itertuples():
         lo_, la_ = data.TO_LL.transform(r.x, r.y)

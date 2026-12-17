@@ -23,16 +23,19 @@ if not sel.any():
     st.info("En az bir değer sınıfı seçin."); st.stop()
 view = df.copy(); view.loc[~sel, col] = np.nan   # seçilmeyen hücreler şeffaf; ızgara geometrisi değişmez
 uri, bnd, vmin, vmax = data.overlay(view, col, cmap)
-m = folium.Map(location=[(bnd[0][0] + bnd[1][0]) / 2, (bnd[0][1] + bnd[1][1]) / 2], zoom_start=10, tiles="OpenStreetMap" if online else None)
+m = folium.Map(location=[(bnd[0][0] + bnd[1][0]) / 2, (bnd[0][1] + bnd[1][1]) / 2], zoom_start=10, tiles="CartoDB positron" if online else None)
 folium.raster_layers.ImageOverlay(uri, bounds=bnd, opacity=0.75, name=cap).add_to(m)
 b = data.boundary_ll()
 if b is not None:
-    folium.GeoJson(b.to_json(), style_function=lambda _: {"fill": False, "color": "#333", "weight": 1.5}).add_to(m)
+    gj = folium.GeoJson(b.to_json(), style_function=lambda _: {"fill": False, "color": "#333", "weight": 1.5}).add_to(m)
+    m.fit_bounds(gj.get_bounds())   # ilçe sınırı kadraja tam otursun
+else:
+    m.fit_bounds(bnd)
 cm = plt.get_cmap(cmap)
 bcm.LinearColormap([mc.to_hex(cm(i / 4)) for i in range(5)], vmin=vmin, vmax=vmax, caption=cap).add_to(m)
 if show_pts:
     for r in data.points().itertuples():
-        folium.CircleMarker([r.lat, r.lon], radius=3, color="#000", weight=1, fill=True, fill_opacity=.8,
+        folium.CircleMarker([r.lat, r.lon], radius=2.5, color="#000", weight=0.5, fill=True, fill_opacity=0.6,
                             tooltip=f"{r.unit_tl_m2:,.0f} TL/m² · {r.imar_durumu} · {r.mahalle}").add_to(m)
 st_folium(m, height=620, use_container_width=True, returned_objects=[])
 fs = df[sel]
