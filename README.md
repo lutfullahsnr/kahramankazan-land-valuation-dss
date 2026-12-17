@@ -10,9 +10,9 @@
 
 | Grup üyesi | Öğrenci numarası |
 |---|---|
-| Sıla USTA | 2210205068 |
 | Arif ÖZTÜRK | 2210205043 |
 | Lütfullah ŞENER | 2210205022 |
+| Sıla USTA | 2210205068 |
 
 > **Uyarı:** Sonuçlar yalnızca yol göstericidir; lisanslı bir değerleme uzmanının resmî ekspertizi değildir.
 
