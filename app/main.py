@@ -13,6 +13,6 @@ pg = st.navigation([
     st.Page("pages/p6_senaryo.py", title="What-If Senaryoları", icon="🧪"),
     st.Page("pages/p7_veri_egitim.py", title="Veri Yükle ve Yeniden Eğit", icon="♻️"),
 ])
-ui.header()   # her sayfada: proje adı + üyeler + danışman
+ui.header()   # her sayfada: proje adı + üyeler + danışman + yasal uyarı
 pg.run()
-ui.footer()   # her sayfada: yasal uyarı
+ui.footer()   # depo/DOI veya veri notu (st.stop() sonrası basılmaz)

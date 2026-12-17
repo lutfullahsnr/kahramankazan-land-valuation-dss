@@ -45,11 +45,12 @@ def header():
         """,
         unsafe_allow_html=True,
     )
+    st.info(LEGAL, icon="⚠️")   # sayfadan ÖNCE basılır: sayfa st.stop() ile dursa veya hata verse de görünür
     if rasters_are_dummy():
         st.warning("DEMO: SAHTE raster girdileri kullanılıyor; sonuçlar gerçek değildir.")
 
 
 def footer():
-    m = meta(); st.divider(); st.info(LEGAL)
+    m = meta(); st.divider()
     st.caption(" · ".join(x for x in [f"Depo: {m['repo_url']}" if m["repo_url"] else "", f"DOI: {m['doi']}" if m["doi"] else ""] if x)
                or "Veri: ilan fiyatları istenen fiyattır, gerçekleşen satış fiyatı değildir.")
