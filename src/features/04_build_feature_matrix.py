@@ -119,7 +119,8 @@ def main(corr_thr, nan_thr):
     tbl.to_parquet(path("features_table", mkdir=True), index=False)
     path("feature_columns").write_text(json.dumps(cols, indent=2, ensure_ascii=False), encoding="utf-8")
     # Şartname adlandırması: latitude/longitude. point_id = anonim ilan kimliği (İlan No yalnızca özel rapor ekinde).
-    tbl[["point_id", "lat", "lon", "x", "y", "unit_tl_m2"] + cols["numeric"] + ATTR_CAT].rename(
+    # mahalle: feature_columns.json'da yok ama model kategorik öznitelik olarak kullanıyor (models/*/feature_list.json).
+    tbl[["point_id", "lat", "lon", "x", "y", "unit_tl_m2"] + cols["numeric"] + ATTR_CAT + ["mahalle"]].rename(
         columns={"lat": "latitude", "lon": "longitude"}).to_csv(path("features_table").parent / "regression_dataset.csv", index=False)
     # value_points.gpkg: kamuya açık ilan sütunları + tüm model öznitelikleri (şartname: "tüm öznitelikleri içeren noktalar").
     # Önceki çalıştırmadan kalan öznitelik sütunları atılıp yeniden yazılır (betik tekrar çalıştırılabilir).
