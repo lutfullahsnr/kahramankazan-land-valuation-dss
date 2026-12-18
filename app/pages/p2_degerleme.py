@@ -1,6 +1,6 @@
 import folium, pandas as pd, streamlit as st
 from streamlit_folium import st_folium
-from app.lib import data
+from app.lib import data, ui
 
 pts, C = data.points(), data.categories()
 st.subheader("Parsel değerleme ve makul fiyat kontrolü")
@@ -26,7 +26,7 @@ else:
         st.session_state["loc2"] = (out["last_clicked"]["lat"], out["last_clicked"]["lng"])
     loc = st.session_state.get("loc2")
 if loc is None:
-    st.info("Haritada bir noktaya tıklayın."); st.stop()
+    st.info("Haritada bir noktaya tıklayın."); ui.footer(); st.stop()   # st.stop() main.py'deki footer'ı atlar
 st.write(f"Seçilen konum: **{loc[0]:.5f}, {loc[1]:.5f}**")
 c = st.columns(4)
 d["imar_durumu"] = c[0].selectbox("İmar", C["imar_durumu"], C["imar_durumu"].index(d["imar_durumu"]))
@@ -39,7 +39,7 @@ d["kimden"] = c[1].selectbox("Kimden", C["kimden"], C["kimden"].index(d["kimden"
 d["fiyat_tl"] = c[2].number_input("İstenen toplam fiyat (TL)", 0.0, 1e12, float(d["fiyat_tl"]), step=10000.0)
 x, y = data.TO_UTM.transform(loc[1], loc[0])
 if not data.inside(x, y):
-    st.error("Seçilen nokta Kahramankazan sınırı dışında; model yalnızca ilçe içinde geçerlidir."); st.stop()
+    st.error("Seçilen nokta Kahramankazan sınırı dışında; model yalnızca ilçe içinde geçerlidir."); ui.footer(); st.stop()
 res = data.predict_point(x, y, d)
 if res["demo"]:
     st.warning("DEMO tahmin (model yok): yakın ilanların IDW ortalaması.")
