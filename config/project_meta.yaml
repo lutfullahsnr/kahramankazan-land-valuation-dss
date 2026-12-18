@@ -3,5 +3,5 @@ course: "BSM419 Coğrafi Bilgi Sistemleri, Karabük Üniversitesi"
 members: ["Arif ÖZTÜRK 2210205043", "Lütfullah ŞENER 2210205022", "Sıla USTA 2210205068"]
 advisor: "Dr. Öğr. Üyesi Sohaib K. M. Abujayyab"
 repo_url: "https://github.com/lutfullahsnr/kahramankazan-land-valuation-dss"
-doi: ""
+doi: "10.5281/zenodo.25370508"
 app_url: "https://kahramankazan-land-valuation-dss.streamlit.app/"
