@@ -19,6 +19,7 @@ authors:
 repository-code: "https://github.com/lutfullahsnr/kahramankazan-land-valuation-dss"
 url: "https://kahramankazan-land-valuation-dss.streamlit.app/"
 license: MIT
+doi: "10.5281/zenodo.25370508"
 keywords:
   - "coğrafi bilgi sistemleri"
   - "arsa değerleme"
