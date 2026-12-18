@@ -6,7 +6,7 @@
 
 **Canlı sistem:** <https://kahramankazan-land-valuation-dss.streamlit.app/>
 
-**DOI:** Zenodo kaydı oluşturulduktan sonra eklenecek. <!-- Zenodo DOI rozeti buraya -->
+**DOI:** [![DOI](https://zenodo.org/badge/github/1486797079.svg)](https://doi.org/10.5281/zenodo.25370508)
 
 | Grup üyesi | Öğrenci numarası |
 |---|---|
