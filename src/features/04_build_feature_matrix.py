@@ -66,6 +66,26 @@ def describe(c):
     return DOC[k] if k else ("", "")
 
 
+def raster_resolutions():
+    """Sözlükteki "Çözünürlük" sütunu: rasters_manifest.json'daki özgün ve hedef çözünürlük (m)."""
+    if not path("rasters_manifest").exists():
+        return {}
+    out = {}
+    for n, v in json.loads(path("rasters_manifest").read_text(encoding="utf-8")).get("layers", {}).items():
+        nat, tgt = v.get("native_resolution_m"), v.get("target_resolution_m")
+        out[n] = (f"{nat} m (yerel raster: {tgt} m)" if nat and tgt and nat != tgt else f"{nat or tgt} m") if (nat or tgt) else ""
+    return out
+
+
+def resolution_of(c, res):
+    k = _match(c, RASTER_OF)
+    if k:
+        return res.get(RASTER_OF[k], "")
+    if c.startswith(("dist_", "n_")):
+        return "vektör (OSM nokta/çizgi/poligon)"
+    return "nokta (ilan konumu)"
+
+
 def source_dates(pts):
     """Tarih bilgileri: raster katmanları ve OSM indirme tarihi manifestlerden, ilan tarihleri value_points'ten."""
     ras, vec = {}, ""
@@ -86,6 +106,40 @@ def date_of(c, dates):
     if c.startswith(("dist_", "n_")):
         return vec
     return ilan
+
+
+def write_dictionary(pts, cols, drop, shp_map):
+    """data_dictionary.md: her sütunun adı, birimi/tipi, kaynağı, çözünürlüğü ve tarihi."""
+    dates, res = source_dates(pts), raster_resolutions()
+    ilan_res = "nokta (ilan konumu)"
+    lines = ["# Veri Sözlüğü", "", "| Sütun | Birim/Tip | Kaynak | Çözünürlük | Tarih |", "|---|---|---|---|---|",
+             f"| point_id | metin | Proje (anonim kimlik; İlan No/URL yalnızca özel rapor ekinde) | - | {dates[2]} |",
+             f"| ilan_tarihi | tarih (YYYY-AA-GG); yalnızca value_points | İlan | - | {dates[2]} |",
+             f"| mahalle | Mahalle adı (kategorik); model özniteliği ve mekânsal CV blok birimi | İlan | {ilan_res} | {dates[2]} |",
+             f"| m2 | Parsel alanı (m²); yalnızca value_points (modelde m2_log) | İlan | {ilan_res} | {dates[2]} |",
+             f"| fiyat_tl | İstenen toplam fiyat (TL); yalnızca value_points | İlan | {ilan_res} | {dates[2]} |",
+             f"| latitude, longitude (value_points: lat, lon) | derece (EPSG:4326) | İlan konumu (elle) | nokta (parsel merkezi, elle) | {dates[2]} |",
+             "| x, y | m (EPSG:32636) | latitude/longitude'dan türetildi | nokta | - |",
+             f"| unit_tl_m2 | TL/m² (hedef) | fiyat_tl / m2 | {ilan_res} | {dates[2]} |"]
+    for c in cols["numeric"] + ATTR_CAT:
+        d, s = describe(c); lines.append(f"| {c} | {d} | {s} | {resolution_of(c, res)} | {date_of(c, dates)} |")
+    lines += ["", "Çözünürlük: raster öznitelikleri için kaynak verinin özgün çözünürlüğü ve depodaki yerel rasterın çözünürlüğü "
+              "(`rasters_manifest.json`); OSM öznitelikleri vektör geometrilerden hesaplanır."]
+    lines += ["", f"Elenen öznitelikler ({len(drop)}): " + ", ".join(f"`{k}` ({v})" for k, v in drop.items())]
+    lines += ["", "## value_points.shp sütun adları", "",
+              "Shapefile biçimi sütun adlarını 10 karakterle sınırladığı için `value_points.shp` içinde şu kısaltmalar kullanılır "
+              "(`value_points.gpkg` tam adları kullanır):", "", "| Tam ad | Shapefile adı |", "|---|---|"]
+    lines += [f"| {k} | {v} |" for k, v in shp_map.items() if k != v]
+    lines += ["", S2_RGB_NOTE]
+    (path("features_table").parent / "data_dictionary.md").write_text("\n".join(lines), encoding="utf-8")
+
+
+def dict_only():
+    """Yalnızca data_dictionary.md'yi mevcut feature_columns.json ve value_points.gpkg'den yeniden üretir (diğer çıktılara dokunmaz)."""
+    pts = gpd.read_file(path("value_points_gpkg"))
+    cols = json.loads(path("feature_columns").read_text(encoding="utf-8"))
+    write_dictionary(pts, cols, cols.get("dropped", {}), shp_names([c for c in pts.columns if c != "geometry"]))
+    print("data_dictionary.md güncellendi (--dict-only)")
 
 
 def main(corr_thr, nan_thr):
@@ -134,29 +188,13 @@ def main(corr_thr, nan_thr):
     shp_map = shp_names([c for c in vp.columns if c != "geometry"])
     vp.rename(columns=shp_map).to_file(path("value_points_gpkg").with_suffix(".shp"), driver="ESRI Shapefile", encoding="utf-8")
     print(f"value_points.gpkg + .shp güncellendi: {len(pub)} ilan sütunu + {len(add)} öznitelik")
-    dates = source_dates(pts)
-    lines = ["# Veri Sözlüğü", "", "| Sütun | Birim/Tip | Kaynak | Tarih |", "|---|---|---|---|",
-             f"| point_id | metin | Proje (anonim kimlik; İlan No/URL yalnızca özel rapor ekinde) | {dates[2]} |",
-             f"| ilan_tarihi | tarih (YYYY-AA-GG); yalnızca value_points | İlan | {dates[2]} |",
-             f"| mahalle | Mahalle adı (kategorik); model özniteliği ve mekânsal CV blok birimi | İlan | {dates[2]} |",
-             f"| m2 | Parsel alanı (m²); yalnızca value_points (modelde m2_log) | İlan | {dates[2]} |",
-             f"| fiyat_tl | İstenen toplam fiyat (TL); yalnızca value_points | İlan | {dates[2]} |",
-             f"| latitude, longitude (value_points: lat, lon) | derece (EPSG:4326) | İlan konumu (elle) | {dates[2]} |",
-             "| x, y | m (EPSG:32636) | latitude/longitude'dan türetildi | - |",
-             f"| unit_tl_m2 | TL/m² (hedef) | fiyat_tl / m2 | {dates[2]} |"]
-    for c in cols["numeric"] + ATTR_CAT:
-        d, s = describe(c); lines.append(f"| {c} | {d} | {s} | {date_of(c, dates)} |")
-    lines += ["", f"Elenen öznitelikler ({len(drop)}): " + ", ".join(f"`{k}` ({v})" for k, v in drop.items())]
-    lines += ["", "## value_points.shp sütun adları", "",
-              "Shapefile biçimi sütun adlarını 10 karakterle sınırladığı için `value_points.shp` içinde şu kısaltmalar kullanılır "
-              "(`value_points.gpkg` tam adları kullanır):", "", "| Tam ad | Shapefile adı |", "|---|---|"]
-    lines += [f"| {k} | {v} |" for k, v in shp_map.items() if k != v]
-    lines += ["", S2_RGB_NOTE]
-    (path("features_table").parent / "data_dictionary.md").write_text("\n".join(lines), encoding="utf-8")
+    write_dictionary(pts, cols, drop, shp_map)
     print(f"{len(tbl)} satır, {len(cols['numeric'])} sayısal + {len(ATTR_CAT)} kategorik öznitelik; elenen: {len(drop)}")
     if rasters_are_dummy(): print("UYARI: SAHTE raster girdileri!")
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(); ap.add_argument("--corr", type=float, default=0.97); ap.add_argument("--nan", type=float, default=0.2)
-    a = ap.parse_args(); main(a.corr, a.nan)
+    ap.add_argument("--dict-only", action="store_true", help="yalnızca data_dictionary.md'yi yeniden üret")
+    a = ap.parse_args()
+    dict_only() if a.dict_only else main(a.corr, a.nan)
