@@ -29,7 +29,7 @@ BSM419 Coğrafi Bilgi Sistemleri · Bilgisayar Mühendisliği Bölümü, Karabü
 
 Kaynak: `config/project_meta.yaml`, `README.md`, `CITATION.cff`, `.zenodo.json`.
 
-> **Ders kodu notu:** Şartnamenin başlık tablosunda ders kodu **BSM419**, "GitHub deposu" bölümündeki README maddesinde ise **CME434** olarak geçmektedir. Depo, uygulama ve Zenodo kaydı BSM419'u kullanır. [EKLENECEK: Danışmana hangi kodun kullanılacağını teyit edin; gerekirse README'ye "(şartnamede CME434)" notu eklenebilir.]
+> **Ders kodu notu:** Şartnamenin başlık tablosunda ders kodu **BSM419**, "GitHub deposu" bölümündeki README maddesinde ise **CME434** olarak geçmektedir. Depodaki tüm dosyalar (README, `config/project_meta.yaml`, `CITATION.cff`, `.zenodo.json`, uygulama başlığı) tutarlı biçimde BSM419'u kullanır; `git grep CME434` depoda yalnızca bu raporda sonuç verir. Ders adı ve proje başlığı iki kodda da aynıdır; bu nedenle CME434 ifadesi şartname metnindeki bir yazım/şablon kalıntısı olarak değerlendirilmiş ve depo dosyaları değiştirilmemiştir. [EKLENECEK: Danışmandan kodu teyit edin; CME434 istenirse yalnızca bu kapak tablosu ve README'deki ders satırı güncellenmelidir.]
 
 ---
 
@@ -68,9 +68,27 @@ Kaynak: `docs/VERI_KAYNAKLARI.md`, `data/processed/data_dictionary.md`.
 - Satıcı adı ve telefon numarası **kaydedilmemiştir**.
 - Her ilanın İlan No ve URL'si referans olarak saklanmış, ancak yalnızca özel kopyada (`data/private/`, depoya girmez) ve bu raporun **Özel Rapor Eki**nde tutulmuştur.
 - İlan tarihleri: **2026-11-05 – 2026-12-17** (42 gün; şartnamedeki "kısa süre, ör. 2 ay" koşuluna uygundur). Kaynak: `value_points.csv`.
-- [EKLENECEK: Kullanılan web sitesi/siteler ve kullanım koşullarına uyum beyanı.]
+- Kullanılan site ve kullanım koşullarına uyum: aşağıdaki §1.3.1'e bakınız.
 - [EKLENECEK: **Toplama tarihleri** (ilanların grup tarafından kaydedildiği tarih aralığı). Bu bilgi `toplama_tarihi` olarak yalnızca özel veride tutulur; şartname toplama tarihlerinin belirtilmesini istediği için rapora aralık olarak yazılmalıdır.]
 - [EKLENECEK: Her üyenin topladığı ilan sayısı (isteğe bağlı).]
+
+#### 1.3.1 sahibinden.com kullanım koşulları ve uyum beyanı
+
+İlanlar sahibinden.com'daki herkese açık ilan sayfalarından alınmıştır. [EKLENECEK: Başka bir site kullanıldıysa ekleyin.]
+
+**İncelenen koşullar.** sahibinden.com'un sözleşme sayfaları (`sahibinden.com/sozlesmeler/kullanim-kosullari-35`, `…/ek-1-kullanim-kosullari-37`) 19.12.2026'da otomatik erişime HTTP 403 döndürdüğü için metin buradan birebir alıntılanamamıştır. Doğrulanabilen birincil kaynak şudur:
+
+- Rekabet Kurulu, 26.06.2025 tarihli, 25-23/574-365 sayılı karar (Dosya 2020-1-070; ilgili taraf Sahibinden Bilgi Teknolojileri Pazarlama ve Ticaret A.Ş.). Kararda aktarılan sahibinden.com API kullanım koşulları, "API Uygulaması üzerinde veya vasıtasıyla veya Portal'ın üzerinde otomatik program, robot, örümcek, crawler, veri madenciliği (data mining) veri taraması (data crawling), "scraping" yazılımları veya sistemleri, otomatik aletler ya da manuel süreçler kullanılması" ve "bot çalıştırma" eylemlerini yasaklı kullanımlar arasında sayar. Kaynak: <https://www.rekabet.gov.tr/Karar?kararId=f5a4294d-b953-4a07-96c8-189f8c1c505e>
+- Arama sonuçlarındaki özetlere göre sitenin güncel Kullanım Koşulları da portal üzerinde otomatik program, robot, örümcek, web crawler, veri madenciliği ve veri taramasını yasaklamakta, veri tabanından izinsiz programatik veri çekmeyi hak ihlali saymaktadır. Bu özet birincil metinden doğrulanamamıştır. [EKLENECEK: Tarayıcıda `sahibinden.com/sozlesmeler` sayfasından ilgili madde numarasını ve sürüm tarihini ekleyin.]
+
+**Projenin uyum beyanı.** Grup aşağıdakileri beyan eder:
+
+1. İlanlar ilan sayfaları tarayıcıda tek tek açılarak **elle** kaydedilmiştir. Otomatik program, bot, kazıma (scraping) yazılımı, tarayıcı eklentisi veya API kullanılmamıştır. Depodaki kodun hiçbiri ilan sitelerine istek yapmaz (`git grep` ile 19.12.2026'da kontrol edildi; ilan sitesi adı yalnızca sızıntı testindeki arama kalıbında geçer). Uygulamanın çalışma zamanı kodunda ağ kütüphanesi bulunmadığını `tests/test_compliance.py` doğrular.
+2. Satıcı adı, telefon numarası ve ilan fotoğrafları **kaydedilmemiştir**.
+3. İlan No ve ilan URL'si açık depoda, Zenodo kaydında ve uygulamada **yayımlanmamıştır**. Bunlar yalnızca danışmana teslim edilen Özel Rapor Ekinde (§12) bulunur.
+4. Kayıtlı veri, kişisel olmayan ilan özellikleriyle sınırlıdır: fiyat, alan, imar, emsal, gabari, tapu, ilan tarihi, kimden ve elle belirlenen konum. Kullanım yalnızca akademik ve ticari olmayan bir ders projesidir. 300 ilan, sitenin ilan veri tabanının küçük bir kısmıdır.
+
+**Dikkat.** Kararda aktarılan API koşullarındaki "manuel süreçler" ifadesi geniş yorumlanabilir. Elle toplama, koşullara uyumu tek başına güvence altına almaz. Bu bölüm **hukuki görüş değildir**; kesin değerlendirme için bir hukukçuya danışılmalıdır. [EKLENECEK: Her üye 1–4. maddeleri kendi toplama süreci için doğrulasın.]
 
 ### 1.4 Gizlilik notu
 
@@ -144,12 +162,14 @@ Kaynak: `data/processed/feature_columns.json`, `data/processed/data_dictionary.m
 |---|---|---|
 | İlan | m2_log, kaks, gabari, kaks_eksik, imar_durumu, tapu_durumu, kimden | ilan; 2026-11-05..2026-12-17 |
 | Spektral indeks (250/500/1000 m buffer ort.) | ndvi_250, ndvi_1000, ndbi_250/500/1000, mndwi_250/500/1000 | Sentinel-2 SR Harmonized, 10–20 m → 30 m; 2026-06-04..2026-10-22, 53 sahne, bulut <%30, SCL maskeli medyan |
-| Gece ışığı | viirs_ntl_250 | VIIRS DNB aylık VCMSLCFG, ~463 m; son 12 mevcut ay ortalaması [EKLENECEK: kesin aylar] |
+| Gece ışığı | viirs_ntl_250 | VIIRS DNB aylık VCMSLCFG, ~463 m; indirme anında (2026-12-07) GEE'deki en son 12 aylık görüntünün ortalaması (bkz. not) |
 | Topoğrafya | elev_pt, slope_250/500/1000 | SRTM GL1, 30 m; 2000 |
 | Arazi örtüsü / yapılaşma | builtup_250/500/1000, lc_crop_500, lc_bare_500, lc_green_500 | ESA WorldCover v200, 10 m → 30 m; 2021 |
 | Erişilebilirlik (OSM) | dist_ilce_merkezi, dist_d750, dist_osb, dist_ana_yol, dist_durak, dist_okul, dist_park, n_okul_1000, n_park_1000 | OSM vektör; indirme 2026-12-07 |
 
 Korelasyon/sabitlik nedeniyle elenen 6 öznitelik: `n_durak_1000` (sabit), `ndvi_500`, `viirs_ntl_500`, `viirs_ntl_1000`, `elev_mean_1000`, `dist_hastane` (|r| > 0,97). Model ayrıca `x, y, lat, lon` ve `mahalle` sütunlarını kullanır (`models/v013/feature_list.json`).
+
+**VIIRS tarih notu:** `src/features/02_download_gee_rasters.py`, koleksiyonu `system:time_start`'a göre azalan sıralayıp ilk 12 görüntünün ortalamasını alır (`.sort(..., False).limit(12).mean()`). `rasters_manifest.json` yalnızca "son 12 mevcut ay ortalaması" ve oluşturma zamanını (2026-12-07T13:30:36) kaydeder. `viirs_ntl.tif` dosyasında da tarih etiketi yoktur. Bu nedenle kullanılan ayların kesin aralığı depodan belirlenemez. Aralık, 2026-12-07'de GEE'de yayımlanmış en son 12 ay olup ürünün yayın gecikmesi nedeniyle birkaç ay geriden gelir. [EKLENECEK: Kesin aralık gerekiyorsa GEE'de `ee.ImageCollection("NOAA/VIIRS/DNB/MONTHLY_V1/VCMSLCFG").sort("system:time_start", false).limit(12)` koleksiyonunun ilk/son tarihini yazdırın; yeni ay yayımlandıysa sonuç değişebilir. İleride betik bu aralığı manifeste kaydedecek şekilde güncellenebilir.]
 
 Kıyıya/nehre uzaklık ve "yapılaşma değişimi" öznitelikleri kullanılmamıştır (şartnamede "örneğin" olarak geçer). [EKLENECEK: İsterseniz gerekçe ekleyin.]
 
@@ -218,6 +238,25 @@ Yorum:
 - Şartnamenin istediği Random Forest, XGBoost ve LightGBM dahil altı model karşılaştırılmıştır. 300 gözlem ve güçlü bloklar arası farklılık altında düzenlenmiş doğrusal model (Ridge), ağaç tabanlı modellerden daha iyi genelleşmiştir. LightGBM log ölçeğinde Ridge'e yakındır (0,646) ancak TL/m² ölçeğinde yüksek değerli ilanlarda daha çok hata yapar.
 - **Önemli sınırlılık:** Birleştirilmiş (pooled) R² 0,477 iken katlar arası ortalama R² negatiftir. Model, bloklar **arasındaki** düzey farklarını kısmen yakalar; tek bir blok **içindeki** sıralamayı iyi açıklayamaz. Medyan yüzde hata %46,9, %80 conformal aralık ise tahminin yaklaşık ×/÷ 2,8 katıdır.
 
+**Birleştirilmiş ve kat ortalaması R² neden bu kadar farklı?** Aşağıdaki tablo, dış katlar `make_groups` (12 K-means bloğu, seed 42) ve `GroupKFold(5)` ile yeniden kurularak `models/v013/oof_predictions.csv` üzerinden hesaplanmıştır. Kat ortalaması **−0,076 ± 0,392** olarak birebir yeniden üretilmiştir.
+
+| Dış kat | n | Blok | Ort. gerçek (TL/m²) | Ort. tahmin (TL/m²) | Kat içi varyans (×10⁶) | MSE (×10⁶) | Sapma² / MSE | R² |
+|---:|---:|---|---:|---:|---:|---:|---:|---:|
+| 1 | 87 | 3 | 11.925 | 8.555 | 36,0 | 38,1 | %30 | −0,06 |
+| 2 | 62 | 5 | 11.205 | 6.602 | 26,8 | 46,7 | %45 | −0,74 |
+| 3 | 47 | 1, 6, 10, 11 | 1.166 | 1.107 | 2,4 | 2,1 | %0 | 0,11 |
+| 4 | 57 | 0, 2, 7 | 2.263 | 2.638 | 3,7 | 2,0 | %7 | 0,46 |
+| 5 | 47 | 4, 8, 9 | 1.779 | 2.939 | 2,8 | 3,3 | %41 | −0,15 |
+| Tümü | 300 | | | | 41,9 | 21,9 | | **0,477** |
+
+Teknik gerekçe:
+
+1. **Payda farkı.** R² = 1 − MSE / Var(y) olduğundan payda kat içi varyanstır. Tüm verinin varyansı (41,9×10⁶) bloklar **arası** büyük düzey farkını içerir. Kırsal katların (3–5) kat içi varyansı bunun yalnızca %6–9'udur. Aynı mutlak hata, küçük paydalı katta R²'yi çok daha fazla düşürür. Birleştirilmiş R² ise modelin merkez ile kırsal arasındaki düzey farkını yakalamasını ödüllendirir.
+2. **Kat düzeyinde sapma.** Bir blok bütünüyle test edildiğinde model o bölgenin genel fiyat düzeyini yalnızca diğer bölgelerden öğrenebilir. Yüksek fiyatlı merkez katlarında (1, 2) ortalama tahmin gerçeğin %72'si ve %59'udur; sapma MSE'nin %30–45'ini oluşturur. Kat 5'te model %65 yüksek tahmin eder. Kat ortalamasında bu sapmalar doğrudan negatif R²'ye dönüşür.
+3. **Az ve dengesiz kat.** 12 blok 5 kata dağıtılmıştır; kat büyüklükleri 47–87 arasındadır ve iki kat tek bloktan oluşur. 5 değerin ortalaması tek bir kötü kata (−0,74) duyarlıdır; standart sapmanın (0,392) büyüklüğü de bunu gösterir.
+
+Sonuç: Model bölgeler arası fiyat düzeyini (merkez ≫ kırsal) yakalar, ancak hiç görmediği bir bölgenin düzeyini ve o bölge içindeki sıralamayı güvenilir tahmin edemez. Kat ortalaması R² bu "yeni bölgeye genelleme" senaryosunun daha temkinli ölçüsüdür. Bu nedenle uygulama tahmini her zaman %80/%90 aralıkla birlikte gösterir.
+
 ### 4.4 İmar durumuna göre performans (v013)
 
 Kaynak: `models/v013/by_imar_cv.csv`.
@@ -266,7 +305,11 @@ Kaynak: `src/models/predict_grid.py`, `data/grid/grid_meta.json`, `data/grid/gri
 - Her hücre için tahmin, %80/%90 conformal aralık ve endeks saklanır. Izgara medyan tahmini: 1.337,6 TL/m².
 - [EKLENECEK: Haritanın ekran görüntüsü (uygulamanın "Değer ve Endeks Haritası" sayfasından).]
 
-Şartnamedeki 30 m örneği yerine 250 m seçilmiştir: 30 m çözünürlükte hücre sayısı ~70 kat artar ve barındırılan sunucunun bellek sınırını aşar; öznitelikler zaten 250–1000 m buffer ortalamalarıdır. [EKLENECEK: Gerekçeyi onaylayın veya `python src/models/predict_grid.py --cell 30` ile üretip karşılaştırın.]
+**250 m ızgara ve sabit senaryo gerekçesi.** Şartnamedeki 30 m bir örnektir ("ör. 30 m"). 250 m şu nedenlerle seçilmiştir:
+
+1. **Öznitelik çözünürlüğü.** Modeldeki raster öznitelikleri 250, 500 ve 1000 m yarıçaplı buffer ortalamalarıdır. OSM öznitelikleri mesafe ve 1000 m içindeki sayılardır. VIIRS'in özgün çözünürlüğü ~463 m'dir. 30 m hücreler komşu hücrelerde neredeyse aynı buffer değerlerini üretir ve modelin taşımadığı bir mekânsal ayrıntı izlenimi verir. 250 m, en küçük buffer yarıçapına eşittir.
+2. **Hesaplama ve bellek.** Hücre sayısı (250/30)² ≈ 69 kat artar: 9.836 yerine ~680.000 hücre. Her hücre için 3 yarıçapta buffer istatistiği ve model tahmini gerekir. Uygulama, veri yüklendikten sonra ızgarayı barındırılan sunucuda yeniden üretir (Veri Yükle ve Yeniden Eğit). Bu ortamda bellek sınırı nedeniyle paralel süreçler zaten kapatılmıştır (`train_evaluate.run(n_jobs=1)` açıklaması). 30 m ızgara ayrıca harita katmanını ve indirilen CSV/GeoPackage dosyalarını aynı oranda büyütür. [EKLENECEK: İsterseniz yerelde `python src/models/predict_grid.py --cell 30` çalıştırıp süre ve bellek ölçümünü buraya ekleyin. Bu ölçüm bu taslakta yapılmamıştır.]
+3. **Sabit senaryo.** Izgara hücrelerinin parsel alanı, imar, KAKS veya tapu bilgisi yoktur, ancak model bu ilan özniteliklerini gerektirir. Hücreler arası farkın yalnızca **konumdan** gelmesi için bu öznitelikler tek bir senaryoda sabitlenir: en sık imar türü (Tarla, 108 ilan) ve onun medyan alanı. Böylece endeks tutarlı bir "konum değeri" karşılaştırması olur. Başka imar türleri için ızgara `--imar` parametresiyle yeniden üretilebilir.
 
 ### 5.1 Fiyat endeksi (ilçe medyanı = 100)
 
@@ -288,7 +331,29 @@ En yüksek ve en düşük endeksli mahalleler (31 OSM mahalle poligonu; kaynak: 
 | Yayalar | 151 | 408 | 31 |
 | Saraç | 590 | 240 | 18 |
 
-En yüksek endeksli mahalleler ilçe medyanının 3,6–5,9 katı, en düşükler ise %18–37'si düzeyindedir. [EKLENECEK: Bu mahallelerin konumuna (ilçe merkezi, D750 aksı, kırsal kesim) ilişkin yorumu haritaya bakarak yazın.]
+En yüksek endeksli mahalleler ilçe medyanının 3,6–5,9 katı, en düşükler ise %18–37'si düzeyindedir.
+
+**Konumsal yorum.** Değerler ızgara hücre merkezlerinin `osm.gpkg` içindeki `ilce_merkezi` noktasına ve `d750` çizgisine uzaklığından, mahalle bazında medyan olarak hesaplanmıştır:
+
+| Mahalle | Endeks | Merkeze uzaklık (km) | D750'ye uzaklık (km) | Merkeze göre konum |
+|---|---:|---:|---:|---|
+| Atatürk | 589 | 1,0 | 1,3 | merkez |
+| Satıkadın | 525 | 1,1 | 0,5 | merkez |
+| Yıldırımbeyazıt | 491 | 2,4 | 0,5 | ~2 km güney |
+| Kumpınar | 360 | 3,0 | 0,4 | ~3 km güney |
+| Fatih | 359 | 2,8 | 0,7 | ~2,5 km kuzey |
+| Yakupderviş | 37 | 13,1 | 10,6 | ~12 km doğu |
+| Dutözü | 35 | 10,6 | 4,1 | ~10 km kuzey |
+| Tekke | 32 | 12,6 | 9,6 | kuzeybatı |
+| Yayalar | 31 | 12,0 | 8,8 | kuzeydoğu |
+| Saraç | 18 | 15,2 | 8,6 | kuzeydoğu |
+
+- En yüksek endeksli beş mahalle ilçe merkezine 1–3 km uzaklıktadır ve D750 aksına en çok 1,3 km uzaklıktadır.
+- En düşük endeksli beş mahalle merkeze 10–15 km uzaklıktadır. Bunlar ilçenin kuzey, kuzeydoğu ve doğusundaki kırsal kesimdedir; Tekke ise kuzeybatıdadır.
+- 31 mahallede endeks ile merkeze uzaklık arasındaki Spearman korelasyonu −0,91, D750'ye uzaklıkla ise −0,89'dur. Hücre düzeyinde endeks–D750 uzaklığı korelasyonu −0,73'tür.
+- Bu örüntü SHAP sonuçlarıyla (§4.5) tutarlıdır: `dist_d750`, `builtup_1000` ve donatı yoğunluğu öznitelikleri fiyatı yükseltir. Mahalle poligonu dışında kalan 4.353 hücre tabloya alınmamıştır.
+
+**Uyarı.** Endeks, **ilan (istenen) fiyatlarıyla** eğitilmiş bir modelin sabit tarla senaryosu için ürettiği **göreli** konum değeridir. Gerçekleşen satış fiyatı, tapu rayici veya resmî ekspertiz değeri değildir. İmarlı arsalarda mutlak değer olarak okunmamalıdır.
 
 ---
 
@@ -381,15 +446,17 @@ Ham ilan temizleme (`01_clean_anonymize.py`) özel veri gerektirir; GEE/OSM katm
 
 ## 10. GitHub Commit ve Katkı Özeti
 
-Kaynak: `git shortlog -sn --all` ve `git log` (taslak hazırlanırken; teslimden önce güncelleyin).
+Kaynak: `git shortlog -sn --all` ve `git log --numstat` (19.12.2026, yerel `main`; teslimden önce güncelleyin).
 
 | Git yazar adı | Commit | Eklenen / silinen satır | Commit mesajlarından başlıca katkılar |
 |---|---:|---:|---|
 | Lütfullah Şener | 20 | +10.378 / −1.563 | İlk veri sözleşmesi (300 anonim value_points), GEE rasterları, ortak yapılandırma, Duan smearing ve imar bazlı performans, ızgara düzeltmeleri, öznitelik katmanı yükleme ve hızlı yeniden eğitim, bellek iyileştirmeleri |
-| sla163 [EKLENECEK: Sıla USTA olduğunu doğrulayın] | 16 | +1.025 / −340 | 7 sayfalık Streamlit uygulaması, yasal uyarı ve altbilgi, isteğe bağlı altlık, bağımlılık sabitleme, README, lisans, CITATION.cff, Zenodo üst verisi ve DOI |
+| sla163 (Sıla USTA; aşağıdaki nota bakınız) | 21 | +2.734 / −418 | 7 sayfalık Streamlit uygulaması, yasal uyarı ve altbilgi, isteğe bağlı altlık, bağımlılık sabitleme, README, lisans, CITATION.cff, Zenodo üst verisi ve DOI; şartname uyum testleri, veri sözlüğü çözünürlük sütunu, sonuç not defteri ve bu rapor taslağı |
 | Arif Öztürk | 9 | +2.809 / −209 | OSM vektör katmanları, öznitelik matrisi, ilk ML modeli ve ızgara tahmini; kurulum, metodoloji, kullanım kılavuzu ve veri kaynakları belgeleri |
 
-Satır sayıları ikili dosyaları (model, raster) içermez ve katkının büyüklüğünü tek başına ölçmez. [EKLENECEK: İlan toplama, koordinat belirleme gibi depoya commit olarak yansımayan katkıları üye bazında yazın.]
+Satır sayıları ikili dosyaları (model, raster) içermez ve katkının büyüklüğünü tek başına ölçmez.
+
+**Yazar eşleşmesi notu:** `sla163` git kullanıcı adıdır. Bu adla yapılan son commit'ler Sıla USTA'nın çalışma bilgisayarındaki depodan (yerel `git config user.name = sla163`) atılmıştır. `CITATION.cff` ve `.zenodo.json`'da üye adları gerçek adlarla yazılıdır. [EKLENECEK: Sıla USTA eşleşmeyi onaylasın. İstenirse gelecekteki commit'ler için `git config user.name "Sıla USTA"` ayarlanabilir; geçmiş commit'ler değiştirilmemelidir.] [EKLENECEK: İlan toplama, koordinat belirleme gibi depoya commit olarak yansımayan katkıları üye bazında yazın.]
 
 ## 11. Zenodo Arşivi
 
