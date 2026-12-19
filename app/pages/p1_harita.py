@@ -1,6 +1,6 @@
 import branca.colormap as bcm, folium, matplotlib.colors as mc, matplotlib.pyplot as plt, numpy as np, pandas as pd, streamlit as st
 from streamlit_folium import st_folium
-from app.lib import data
+from app.lib import data, ui
 
 # Değer sınıfı: fiyat endeksi bantları (ilçe medyanı = 100). v012 grid'inde her bant hücrelerin ~%20'sini kapsar.
 CLASS_BINS = [-np.inf, 50, 80, 120, 200, np.inf]
@@ -20,7 +20,7 @@ col, cmap, cap = (("pred_tl_m2", "viridis", "Tahmin TL/m²") if layer.startswith
                   else ("price_index", "RdYlGn_r", "Arazi Fiyat Endeksi (ilçe medyanı = 100)"))
 sel = df["deger_sinifi"].isin(classes)
 if not sel.any():
-    st.info("En az bir değer sınıfı seçin."); st.stop()
+    st.info("En az bir değer sınıfı seçin."); ui.stop()
 view = df.copy(); view.loc[~sel, col] = np.nan   # seçilmeyen hücreler şeffaf; ızgara geometrisi değişmez
 uri, bnd, vmin, vmax = data.overlay(view, col, cmap)
 m = folium.Map(location=[(bnd[0][0] + bnd[1][0]) / 2, (bnd[0][1] + bnd[1][1]) / 2], zoom_start=10, tiles="OpenStreetMap" if online else None)

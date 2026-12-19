@@ -11,6 +11,10 @@ loc = None
 if mode == "İlan noktası seç":
     r = pts[pts.point_id == st.selectbox("İlan", pts.point_id)].iloc[0]
     loc = (float(r.lat), float(r.lon)); d.update({k: r[k] for k in d if pd.notna(r[k])})
+    det = [c for c in ("point_id", "ilan_tarihi", "mahalle", "imar_durumu", "m2", "fiyat_tl", "unit_tl_m2", "kaks", "gabari",
+                       "tapu_durumu", "kimden") if c in r.index]
+    st.markdown("**İlan ayrıntıları** (anonim; İlan No/URL yayımlanmaz)")
+    st.dataframe(r[det].to_frame("değer").T.astype(str), hide_index=True)
 elif mode == "Koordinat gir":
     loc = (st.number_input("Enlem", value=float(pts.lat.median()), format="%.5f"),
            st.number_input("Boylam", value=float(pts.lon.median()), format="%.5f"))
@@ -26,7 +30,7 @@ else:
         st.session_state["loc2"] = (out["last_clicked"]["lat"], out["last_clicked"]["lng"])
     loc = st.session_state.get("loc2")
 if loc is None:
-    st.info("Haritada bir noktaya tıklayın."); ui.footer(); st.stop()   # st.stop() main.py'deki footer'ı atlar
+    st.info("Haritada bir noktaya tıklayın."); ui.stop()
 st.write(f"Seçilen konum: **{loc[0]:.5f}, {loc[1]:.5f}**")
 c = st.columns(4)
 d["imar_durumu"] = c[0].selectbox("İmar", C["imar_durumu"], C["imar_durumu"].index(d["imar_durumu"]))
@@ -39,7 +43,7 @@ d["kimden"] = c[1].selectbox("Kimden", C["kimden"], C["kimden"].index(d["kimden"
 d["fiyat_tl"] = c[2].number_input("İstenen toplam fiyat (TL)", 0.0, 1e12, float(d["fiyat_tl"]), step=10000.0)
 x, y = data.TO_UTM.transform(loc[1], loc[0])
 if not data.inside(x, y):
-    st.error("Seçilen nokta Kahramankazan sınırı dışında; model yalnızca ilçe içinde geçerlidir."); ui.footer(); st.stop()
+    st.error("Seçilen nokta Kahramankazan sınırı dışında; model yalnızca ilçe içinde geçerlidir."); ui.stop()
 res = data.predict_point(x, y, d)
 if res["demo"]:
     st.warning("DEMO tahmin (model yok): yakın ilanların IDW ortalaması.")

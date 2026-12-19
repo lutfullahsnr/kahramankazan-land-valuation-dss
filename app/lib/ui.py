@@ -56,3 +56,8 @@ def footer():
     if links:
         st.caption(" · ".join(links))
     st.caption("Veri: ilan fiyatları istenen fiyattır, gerçekleşen satış fiyatı değildir.")
+
+
+def stop():
+    """Sayfayı erken bitir; st.stop() main.py'deki footer'ı atladığı için altbilgiyi (depo/DOI) önce bas."""
+    footer(); st.stop()

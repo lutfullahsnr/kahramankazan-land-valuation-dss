@@ -1,6 +1,6 @@
 import datetime as dt, gc, json, numpy as np, pandas as pd, geopandas as gpd, streamlit as st
 from src.common import cfg, path
-from app.lib import data
+from app.lib import data, ui
 from src.features import vectorlib
 
 st.subheader("Yeni veri yükle ve modeli yeniden eğit")
@@ -115,7 +115,7 @@ with tab_f:
 st.divider(); st.markdown("#### Modeli güncelle ve yeniden eğit")
 b = data.bundle()
 if b is None:
-    st.info("Yeniden eğitim için önce `models/current.json` gerekli."); st.stop()
+    st.info("Yeniden eğitim için önce `models/current.json` gerekli."); ui.stop()
 pending = st.session_state.get("new_listings")
 ul = vectorlib.read_user_layers()
 st.write(f"Bekleyen yeni ilan: **{0 if pending is None else len(pending)}** · kullanıcı öznitelik katmanı: "

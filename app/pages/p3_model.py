@@ -1,9 +1,9 @@
 import pandas as pd, streamlit as st
-from app.lib import data
+from app.lib import data, ui
 
 b = data.bundle()
 if b is None:
-    st.info("Henüz eğitilmiş model yok (`models/current.json`). Üye B'nin `train_evaluate.py` çıktısı bekleniyor."); st.stop()
+    st.info("Henüz eğitilmiş model yok (`models/current.json`). Üye B'nin `train_evaluate.py` çıktısı bekleniyor."); ui.stop()
 m, d = b["metrics"], b["dir"]
 st.subheader(f"Model performansı · {m['version']} · {m['created'][:10]}")
 st.caption(f"Doğrulama: {m['cv']['type']}, dış kat: {m['cv']['outer_folds']}, blok: {m['cv']['blocks']}, iç kat: {m['cv']['inner_folds']}, deneme/model: {m['cv']['n_iter']}")

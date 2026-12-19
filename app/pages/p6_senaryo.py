@@ -1,11 +1,11 @@
 import branca.colormap as bcm, folium, numpy as np, pandas as pd, streamlit as st
 from streamlit_folium import st_folium
-from app.lib import data
+from app.lib import data, ui
 
 b = data.bundle()
 st.subheader("What-If senaryoları")
 if b is None:
-    st.info("Senaryo simülasyonu eğitilmiş model gerektirir (şu an DEMO moddasınız)."); st.stop()
+    st.info("Senaryo simülasyonu eğitilmiş model gerektirir (şu an DEMO moddasınız)."); ui.stop()
 pts, C, gm = data.points(), data.categories(), data.grid_meta()
 kind = st.radio("Senaryo", ["Emsal (KAKS) artışı", "Yeni metro/durak ekle", "Yeni park ekle"], horizontal=True)
 feat = b["features"]["all"]
@@ -36,10 +36,10 @@ else:
     out = st_folium(m, height=380, use_container_width=True, returned_objects=["last_clicked"], key="m6")
     if out and out.get("last_clicked"): st.session_state["loc6"] = (out["last_clicked"]["lat"], out["last_clicked"]["lng"])
     loc = st.session_state.get("loc6")
-    if not loc: st.info("Yeni tesisin konumu için haritaya tıklayın."); st.stop()
+    if not loc: st.info("Yeni tesisin konumu için haritaya tıklayın."); ui.stop()
     x, y = data.TO_UTM.transform(loc[1], loc[0]); g, _ = data.grid()
     cells = g[np.hypot(g.x - x, g.y - y) <= R].copy()
-    if cells.empty: st.warning("Bu yarıçapta grid hücresi yok."); st.stop()
+    if cells.empty: st.warning("Bu yarıçapta grid hücresi yok."); ui.stop()
     sc = gm.get("scenario") or {}; n = len(cells)
     attrs = pd.DataFrame({k: [np.nan if sc.get(k) is None else sc[k]] * n for k in ("m2", "kaks", "gabari")} |
                          {k: [sc.get(k, C[k][0])] * n for k in ("imar_durumu", "tapu_durumu", "kimden")})
