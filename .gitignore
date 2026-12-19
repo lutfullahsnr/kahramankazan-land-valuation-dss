@@ -188,3 +188,6 @@ data/processed/features_table_user.parquet
 # Özel rapor eki (İlan No ve ilan URL'leri): yalnızca teslim raporuna eklenir, depoya ve Zenodo'ya girmez
 docs/private/
 *_OZEL_EK*
+# Teslim raporları yalnızca yerelde tutulur (depoya ve Zenodo arşivine girmez)
+docs/FINAL_REPORT.md
+docs/FINAL_REPORT_DRAFT.md

@@ -112,7 +112,6 @@ python -m pytest -q
 - [Veri kaynakları](docs/VERI_KAYNAKLARI.md)
 - [Veri sözlüğü](data/processed/data_dictionary.md)
 - [Kullanım kılavuzu](docs/KULLANIM_KILAVUZU.md)
-- [Final raporu taslağı](docs/FINAL_REPORT_DRAFT.md)
 
 ## Veri ve gizlilik
 
