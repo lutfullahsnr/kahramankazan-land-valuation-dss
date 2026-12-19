@@ -86,6 +86,13 @@ python src/models/predict_grid.py
 
 Eğitim betiği `models/` altında yeni bir sürüm oluşturur ve onu etkinleştirir. Ham ilanları temizleyen `01_clean_anonymize.py` özel veri gerektirir. OSM ve Google Earth Engine katmanlarını yeniden indirmek için `requirements-prep.txt` kurulmalıdır; indirilmiş katmanlar depoda hazırdır.
 
+Sonuçların özeti [`notebooks/01_sonuc_ozeti.ipynb`](notebooks/01_sonuc_ozeti.ipynb) not defterindedir. Şartname uyum testleri (veri sayısı, birim fiyat formülü, gizlilik, öznitelikler, Moran's I/LISA, modeller, ızgara endeksi, dış API bağımsızlığı) şöyle çalıştırılır:
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m pytest -q
+```
+
 ## Depo yapısı
 
 | Dizin | İçerik |
@@ -96,6 +103,8 @@ Eğitim betiği `models/` altında yeni bir sürüm oluşturur ve onu etkinleşt
 | `models/` | Eğitilmiş model sürümleri (etkin sürüm: `current.json`) |
 | `reports/` | Moran's I / LISA çıktıları ve şekiller |
 | `docs/` | Belgeler |
+| `notebooks/` | Sonuç özeti not defteri |
+| `tests/` | Şartname uyum testleri |
 
 ## Belgeler
 
@@ -103,6 +112,7 @@ Eğitim betiği `models/` altında yeni bir sürüm oluşturur ve onu etkinleşt
 - [Veri kaynakları](docs/VERI_KAYNAKLARI.md)
 - [Veri sözlüğü](data/processed/data_dictionary.md)
 - [Kullanım kılavuzu](docs/KULLANIM_KILAVUZU.md)
+- [Final raporu taslağı](docs/FINAL_REPORT_DRAFT.md)
 
 ## Veri ve gizlilik
 
