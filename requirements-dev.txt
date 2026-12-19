@@ -1,0 +1,6 @@
+# Testler ve not defterini çalıştırmak için (uygulama için gerekmez)
+-r requirements.txt
+pytest
+nbformat
+nbclient
+ipykernel

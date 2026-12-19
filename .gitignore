@@ -185,3 +185,6 @@ data/raw_layers/vectors/user_layers.gpkg
 data/processed/features_table_user.parquet
 # OSMnx/Overpass indirme önbelleği: 01_fetch_osm_vectors.py yeniden üretir
 /cache/
+# Özel rapor eki (İlan No ve ilan URL'leri): yalnızca teslim raporuna eklenir, depoya ve Zenodo'ya girmez
+docs/private/
+*_OZEL_EK*
